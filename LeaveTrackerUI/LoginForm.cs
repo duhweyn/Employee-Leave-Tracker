@@ -19,8 +19,11 @@ namespace LeaveTrackerUI
 
             if (index != -1)
             {
-                // temporary test message, replaced when MainForm exists
-                MessageBox.Show("Login successful. User index: " + index);
+                // open the main window, wait until it closes, then end the program
+                MainForm main = new MainForm(textBox1.Text);
+                this.Hide();
+                main.ShowDialog();
+                this.Close();
                 return;
             }
 

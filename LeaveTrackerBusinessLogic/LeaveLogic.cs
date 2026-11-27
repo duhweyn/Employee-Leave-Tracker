@@ -1,11 +1,13 @@
-﻿using LeaveTrackerData;
+using LeaveTrackerData;
 
 namespace LeaveTrackerBusinessLogic
 {
     public class LeaveLogic
     {
         private EmployeeData data = new EmployeeData();
+        private int yearlyAllowance = 15;
 
+        // ---- original methods (still used by the console app) ----
         public int GetBalance(int userIndex)
         {
             return data.GetBalances()[userIndex];
@@ -30,6 +32,37 @@ namespace LeaveTrackerBusinessLogic
             balances[userIndex] -= days;
             message = "Approved. Remaining balance: " + balances[userIndex];
             return true;
+        }
+
+        // ---- new methods used by the Windows Forms screens ----
+        public int GetAllowance()
+        {
+            return yearlyAllowance;
+        }
+
+        public string[] GetLeaveTypes()
+        {
+            return new string[] { "Vacation", "Sick", "Emergency", "Others" };
+        }
+
+        // Allowance minus all days already filed
+        public int GetRemaining(List<LeaveRequest> requests)
+        {
+            return yearlyAllowance - requests.Sum(r => r.Days);
+        }
+
+        // Days the user may still file. When editing, the request's own days are given back.
+        public int GetAvailableDays(List<LeaveRequest> requests, LeaveRequest? editing)
+        {
+            int remaining = GetRemaining(requests);
+            if (editing != null) remaining += editing.Days;
+            return remaining;
+        }
+
+        // Highest existing ID + 1 (or 1 if the list is empty)
+        public int GetNextId(List<LeaveRequest> requests)
+        {
+            return requests.Count > 0 ? requests.Max(r => r.Id) + 1 : 1;
         }
     }
 }
