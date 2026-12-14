@@ -20,7 +20,7 @@ namespace LeaveTrackerUI
             if (index != -1)
             {
                 // open the main window, wait until it closes, then end the program
-                MainForm main = new MainForm(textBox1.Text);
+                MainForm main = new MainForm(auth.GetUsername(index));
                 this.Hide();
                 main.ShowDialog();
                 this.Close();
@@ -39,6 +39,33 @@ namespace LeaveTrackerUI
             MessageBox.Show($"Wrong username or password. Attempts left: {3 - attempts}");
             textBox2.Clear();
             textBox2.Focus();
+        }
+
+        private void linkCreate_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using (CreateAccountForm form = new CreateAccountForm(auth))
+            {
+                if (form.ShowDialog(this) == DialogResult.OK)
+                {
+                    // fill in the new username so the user only has to type the password
+                    textBox1.Text = form.CreatedUsername;
+                    textBox2.Clear();
+                    textBox2.Focus();
+                }
+            }
+        }
+
+        private void linkForgot_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using (ForgotPasswordForm form = new ForgotPasswordForm(auth, textBox1.Text.Trim()))
+            {
+                if (form.ShowDialog(this) == DialogResult.OK)
+                {
+                    textBox1.Text = form.ResetUsername;
+                    textBox2.Clear();
+                    textBox2.Focus();
+                }
+            }
         }
 
         private void textBox1_TextChanged(object sender, EventArgs e)

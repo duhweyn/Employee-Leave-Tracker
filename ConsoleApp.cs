@@ -1,4 +1,4 @@
-﻿using LeaveTrackerBusinessLogic;
+using LeaveTrackerBusinessLogic;
 using LeaveTrackerData;
 namespace EMPLOYEE_LEAVE_TRACKER
 {
@@ -9,7 +9,6 @@ namespace EMPLOYEE_LEAVE_TRACKER
         static int balance = 15;
         static void Main(string[] args)
         {
-            EmployeeData data = new EmployeeData();
             bool running = true;
             bool login = Login();
             if (login == false) 
@@ -85,7 +84,7 @@ namespace EMPLOYEE_LEAVE_TRACKER
                 if (index != -1)
                 {
                     currentUser = index;
-                    currentName = user;
+                    currentName = auth.GetUsername(index);
                     return true;
                 }
                 Console.WriteLine($"Wrong username or password. Attempts left: {3 - attempts}");

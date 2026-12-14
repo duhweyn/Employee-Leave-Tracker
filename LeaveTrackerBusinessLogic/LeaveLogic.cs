@@ -4,18 +4,20 @@ namespace LeaveTrackerBusinessLogic
 {
     public class LeaveLogic
     {
-        private EmployeeData data = new EmployeeData();
+        private AccountStore store = new AccountStore();
         private int yearlyAllowance = 15;
 
         // ---- original methods (still used by the console app) ----
+        // userIndex is the position of the account in accounts.json (what AuthLogic.Login returns).
         public int GetBalance(int userIndex)
         {
-            return data.GetBalances()[userIndex];
+            return store.Load()[userIndex].Balance;
         }
 
         public bool RequestLeave(int userIndex, int days, out string message)
         {
-            List<int> balances = data.GetBalances();
+            List<Account> accounts = store.Load();
+            Account account = accounts[userIndex];
 
             if (days < 1)
             {
@@ -23,14 +25,15 @@ namespace LeaveTrackerBusinessLogic
                 return false;
             }
 
-            if (days > balances[userIndex])
+            if (days > account.Balance)
             {
-                message = "Not enough balance. You have " + balances[userIndex] + " day(s).";
+                message = "Not enough balance. You have " + account.Balance + " day(s).";
                 return false;
             }
 
-            balances[userIndex] -= days;
-            message = "Approved. Remaining balance: " + balances[userIndex];
+            account.Balance -= days;
+            store.Save(accounts);
+            message = "Approved. Remaining balance: " + account.Balance;
             return true;
         }
 
