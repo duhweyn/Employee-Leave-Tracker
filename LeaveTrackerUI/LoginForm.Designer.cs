@@ -17,6 +17,7 @@ namespace LeaveTrackerUI
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LoginForm));
             pnlCard = new CardPanel();
             linkCreate = new LinkLabel();
             linkForgot = new LinkLabel();
@@ -27,8 +28,9 @@ namespace LeaveTrackerUI
             label1 = new Label();
             lblSubtitle = new Label();
             label3 = new Label();
-            logoBadge = new LogoBadge();
+            logoBadge = new PictureBox();
             pnlCard.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)logoBadge).BeginInit();
             SuspendLayout();
             // 
             // pnlCard
@@ -161,12 +163,13 @@ namespace LeaveTrackerUI
             // 
             // logoBadge
             // 
+            logoBadge.Image = Properties.Resources.logo;
             logoBadge.Location = new Point(140, 28);
             logoBadge.Name = "logoBadge";
             logoBadge.Size = new Size(72, 72);
+            logoBadge.SizeMode = PictureBoxSizeMode.Zoom;
             logoBadge.TabIndex = 0;
             logoBadge.TabStop = false;
-            logoBadge.Click += logoBadge_Click;
             // 
             // LoginForm
             // 
@@ -177,19 +180,21 @@ namespace LeaveTrackerUI
             Controls.Add(pnlCard);
             Font = new Font("Segoe UI", 9.5F);
             FormBorderStyle = FormBorderStyle.FixedSingle;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Login";
             pnlCard.ResumeLayout(false);
             pnlCard.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)logoBadge).EndInit();
             ResumeLayout(false);
         }
 
         #endregion
 
         private CardPanel pnlCard;
-        private LogoBadge logoBadge;
+        private PictureBox logoBadge;
         private Label label3;
         private Label lblSubtitle;
         private Label label1;
