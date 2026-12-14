@@ -23,6 +23,9 @@ namespace LeaveTrackerData
 
         public string FilePath => filePath;
 
+        // True once accounts.json has been created (even if it holds no accounts).
+        public bool Exists => File.Exists(filePath);
+
         public List<Account> Load()
         {
             if (!File.Exists(filePath)) return new List<Account>();

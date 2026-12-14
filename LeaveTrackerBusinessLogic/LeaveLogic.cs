@@ -5,6 +5,7 @@ namespace LeaveTrackerBusinessLogic
     public class LeaveLogic
     {
         private AccountStore store = new AccountStore();
+        private LeaveStore leaveStore = new LeaveStore();
         private int yearlyAllowance = 15;
 
         // ---- original methods (still used by the console app) ----
@@ -38,6 +39,17 @@ namespace LeaveTrackerBusinessLogic
         }
 
         // ---- new methods used by the Windows Forms screens ----
+        // Each account has its own saved leave requests.
+        public List<LeaveRequest> LoadRequests(string username)
+        {
+            return leaveStore.Load(username);
+        }
+
+        public void SaveRequests(string username, List<LeaveRequest> requests)
+        {
+            leaveStore.Save(username, requests);
+        }
+
         public int GetAllowance()
         {
             return yearlyAllowance;

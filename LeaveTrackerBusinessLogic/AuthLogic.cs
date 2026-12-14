@@ -15,17 +15,21 @@ namespace LeaveTrackerBusinessLogic
     {
         private const int MinPasswordLength = 6;
         private readonly AccountStore store = new AccountStore();
+        private readonly LeaveStore leaveStore = new LeaveStore();
 
         public AuthLogic()
         {
             SeedDefaultAccounts();
         }
 
-        // First run only: create the two original accounts so existing logins keep working.
+        // First run only (no accounts.json yet): create the two original accounts.
+        // Checking the file, not the account count, means deleting every account
+        // does not bring the default accounts back.
         private void SeedDefaultAccounts()
         {
-            List<Account> accounts = store.Load();
-            if (accounts.Count > 0) return;
+            if (store.Exists) return;
+
+            List<Account> accounts = new List<Account>();
 
             accounts.Add(MakeAccount("Dwayne", "1234", GetSecurityQuestions()[0], "blue"));
             accounts.Add(MakeAccount("Nicole", "abcd", GetSecurityQuestions()[0], "blue"));
@@ -162,6 +166,24 @@ namespace LeaveTrackerBusinessLogic
             accounts[index].PasswordHash = PasswordHasher.Hash(newPassword);
             store.Save(accounts);
             return ResetResult.Success;
+        }
+
+        // ---- delete account ----
+        // Removes the account and its saved leave requests. Returns false if it no longer exists.
+        public bool DeleteAccount(string username)
+        {
+            List<Account> accounts = store.Load();
+            int index = FindIndex(accounts, username);
+            if (index == -1) return false;
+
+            string registeredName = accounts[index].Username;
+            accounts.RemoveAt(index);
+            store.Save(accounts);
+
+            // The account's saved leave requests go with it, so a new account
+            // created with the same username doesn't inherit them.
+            leaveStore.Delete(registeredName);
+            return true;
         }
     }
 }

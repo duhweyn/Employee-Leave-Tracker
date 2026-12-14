@@ -8,8 +8,8 @@ namespace LeaveTrackerUI
     {
         private readonly List<LeaveRequest> requests = new List<LeaveRequest>();
         private readonly LeaveLogic logic = new LeaveLogic();
+        private readonly AuthLogic auth = new AuthLogic();
         private string currentName;
-        private string currentFile = "";
         private bool isDirty = false;
 
         public MainForm(string name)
@@ -27,18 +27,34 @@ namespace LeaveTrackerUI
             dtpFrom.Value = DateTime.Today.AddMonths(-1);
             dtpTo.Value = DateTime.Today.AddMonths(1);
 
+            // clicking empty space deselects the current row
+            dgvRequests.MouseDown += dgvRequests_MouseDown;
+            pnlFilter.Click += BlankArea_Click;
+            pnlSummary.Click += BlankArea_Click;
+
             ShowTime();
             tmrClock.Start();
 
+            // load this account's saved leave requests
+            try
+            {
+                requests.AddRange(logic.LoadRequests(currentName));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not load your saved leave requests.\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
             UpdateTitle();
             ApplyFilter();
+            lblStatus.Text = requests.Count > 0 ? "Loaded your saved leave requests." : "Ready";
         }
 
         // ---------- display helpers ----------
         private void UpdateTitle()
         {
-            string file = currentFile == "" ? "Untitled" : Path.GetFileName(currentFile);
-            this.Text = $"Leave Tracker - {currentName} - {file}" + (isDirty ? "*" : "");
+            this.Text = $"Leave Tracker - {currentName}" + (isDirty ? "*" : "");
         }
 
         private void SetDirty(bool value)
@@ -210,17 +226,20 @@ namespace LeaveTrackerUI
         }
 
         // ---------- File menu ----------
+        // Starts with an empty list. Press Save to make it replace the account's saved requests.
         private void newToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (!ConfirmDiscardOrSave()) return;
 
+            bool hadData = requests.Count > 0;
             requests.Clear();
-            currentFile = "";
-            SetDirty(false);
+            SetDirty(hadData);
             ApplyFilter();
-            lblStatus.Text = "New file started.";
+            lblStatus.Text = "New list started.";
         }
 
+        // Import: reads leave requests from any JSON file into this account.
+        // They are only kept once the user saves.
         private void openToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (!ConfirmDiscardOrSave()) return;
@@ -240,10 +259,9 @@ namespace LeaveTrackerUI
                     foreach (LeaveRequest r in loaded) requests.Add(r);
                 }
 
-                currentFile = dialog.FileName;
-                SetDirty(false);
+                SetDirty(true);
                 ApplyFilter();
-                lblStatus.Text = "File opened.";
+                lblStatus.Text = "Imported " + requests.Count + " request(s). Save to keep them.";
             }
             catch (Exception ex)
             {
@@ -257,29 +275,14 @@ namespace LeaveTrackerUI
             SaveFile();
         }
 
-        // Saves to the current file. With no current file yet, it asks for a file name.
+        // Saves to this account's own file (no file dialog needed).
         private bool SaveFile()
         {
-            string path = currentFile;
-
-            if (path == "")
-            {
-                using SaveFileDialog dialog = new SaveFileDialog();
-                dialog.Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*";
-                dialog.FileName = "leaves.json";
-                if (dialog.ShowDialog() != DialogResult.OK) return false;   // user cancelled
-                path = dialog.FileName;
-            }
-
             try
             {
-                var options = new JsonSerializerOptions { WriteIndented = true };
-                string json = JsonSerializer.Serialize(requests, options);
-                File.WriteAllText(path, json);
-
-                currentFile = path;
+                logic.SaveRequests(currentName, requests);
                 SetDirty(false);
-                lblStatus.Text = "Saved " + Path.GetFileName(path) + ".";
+                lblStatus.Text = "Saved.";
                 return true;
             }
             catch (Exception ex)
@@ -299,6 +302,62 @@ namespace LeaveTrackerUI
         {
             MessageBox.Show("Employee Leave Tracker\n\nStephen Dwayne M. Basterechia", "About",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // ---------- deselect rows (Esc or click on empty space) ----------
+        private void ClearRowSelection()
+        {
+            dgvRequests.ClearSelection();
+            dgvRequests.CurrentCell = null;   // Edit/Delete use the current row, so clear it too
+        }
+
+        // Clicking the empty area of the grid (below the last row) deselects
+        private void dgvRequests_MouseDown(object? sender, MouseEventArgs e)
+        {
+            if (dgvRequests.HitTest(e.X, e.Y).Type == DataGridViewHitTestType.None)
+            {
+                ClearRowSelection();
+            }
+        }
+
+        // Clicking the blank parts of the filter and summary bars deselects too
+        private void BlankArea_Click(object? sender, EventArgs e)
+        {
+            ClearRowSelection();
+        }
+
+        // Escape deselects the current row
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Escape && dgvRequests.CurrentCell != null)
+            {
+                ClearRowSelection();
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        // ---------- Help > Delete Account ----------
+        private void deleteAccountToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            DialogResult answer = MessageBox.Show(
+                $"Delete the account \"{currentName}\"?\n\nThis permanently removes your login and all of your saved leave requests. It cannot be undone.",
+                "Delete Account", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);   // "No" is the default button
+
+            if (answer != DialogResult.Yes) return;
+
+            if (!auth.DeleteAccount(currentName))
+            {
+                MessageBox.Show("This account could not be found.", "Delete Account",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            MessageBox.Show("Your account has been deleted.", "Delete Account",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            this.Close();   // back out; the login window closes too and the program ends
         }
     }
 }

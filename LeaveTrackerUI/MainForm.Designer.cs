@@ -31,6 +31,8 @@ namespace LeaveTrackerUI
             deleteToolStripMenuItem = new ToolStripMenuItem();
             helpToolStripMenuItem = new ToolStripMenuItem();
             aboutToolStripMenuItem = new ToolStripMenuItem();
+            toolStripSeparator2 = new ToolStripSeparator();
+            deleteAccountToolStripMenuItem = new ToolStripMenuItem();
             toolStrip1 = new ToolStrip();
             tsbAdd = new ToolStripButton();
             tsbEdit = new ToolStripButton();
@@ -85,7 +87,7 @@ namespace LeaveTrackerUI
             // 
             openToolStripMenuItem.Name = "openToolStripMenuItem";
             openToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
-            openToolStripMenuItem.Text = "&Open...";
+            openToolStripMenuItem.Text = "&Import...";
             openToolStripMenuItem.Click += openToolStripMenuItem_Click;
             // 
             // saveToolStripMenuItem
@@ -131,7 +133,7 @@ namespace LeaveTrackerUI
             // 
             // helpToolStripMenuItem
             // 
-            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { aboutToolStripMenuItem });
+            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { aboutToolStripMenuItem, toolStripSeparator2, deleteAccountToolStripMenuItem });
             helpToolStripMenuItem.Name = "helpToolStripMenuItem";
             helpToolStripMenuItem.Text = "&Help";
             // 
@@ -140,6 +142,16 @@ namespace LeaveTrackerUI
             aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
             aboutToolStripMenuItem.Text = "&About";
             aboutToolStripMenuItem.Click += aboutToolStripMenuItem_Click;
+            // 
+            // toolStripSeparator2
+            // 
+            toolStripSeparator2.Name = "toolStripSeparator2";
+            // 
+            // deleteAccountToolStripMenuItem
+            // 
+            deleteAccountToolStripMenuItem.Name = "deleteAccountToolStripMenuItem";
+            deleteAccountToolStripMenuItem.Text = "Delete A&ccount";
+            deleteAccountToolStripMenuItem.Click += deleteAccountToolStripMenuItem_Click;
             // 
             // toolStrip1
             // 
@@ -378,6 +390,8 @@ namespace LeaveTrackerUI
         private ToolStripMenuItem deleteToolStripMenuItem;
         private ToolStripMenuItem helpToolStripMenuItem;
         private ToolStripMenuItem aboutToolStripMenuItem;
+        private ToolStripSeparator toolStripSeparator2;
+        private ToolStripMenuItem deleteAccountToolStripMenuItem;
         private ToolStrip toolStrip1;
         private ToolStripButton tsbAdd;
         private ToolStripButton tsbEdit;
