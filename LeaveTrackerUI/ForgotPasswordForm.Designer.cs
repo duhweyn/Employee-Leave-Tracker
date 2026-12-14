@@ -18,68 +18,76 @@ namespace LeaveTrackerUI
         private void InitializeComponent()
         {
             lblUsername = new Label();
-            txtUsername = new TextBox();
-            btnFind = new Button();
+            txtUsername = new ModernTextBox();
+            btnFind = new ModernButton();
             lblQuestionCaption = new Label();
-            lblQuestionText = new Label();
+            lblQuestionText = new ChipLabel();
             pnlReset = new Panel();
             lblAnswer = new Label();
-            txtAnswer = new TextBox();
+            txtAnswer = new ModernTextBox();
             lblNew = new Label();
-            txtNew = new TextBox();
+            txtNew = new ModernTextBox();
             lblConfirm = new Label();
-            txtConfirm = new TextBox();
-            btnReset = new Button();
-            btnCancel = new Button();
+            txtConfirm = new ModernTextBox();
+            btnReset = new ModernButton();
+            btnCancel = new ModernButton();
             pnlReset.SuspendLayout();
             SuspendLayout();
             // 
             // lblUsername
             // 
             lblUsername.AutoSize = true;
-            lblUsername.Location = new Point(12, 18);
+            lblUsername.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblUsername.ForeColor = Theme.Text;
+            lblUsername.Location = new Point(28, 31);
             lblUsername.Name = "lblUsername";
-            lblUsername.Size = new Size(63, 15);
             lblUsername.TabIndex = 0;
             lblUsername.Text = "Username:";
             // 
             // txtUsername
             // 
-            txtUsername.Location = new Point(125, 14);
+            txtUsername.Location = new Point(160, 24);
             txtUsername.Name = "txtUsername";
-            txtUsername.Size = new Size(155, 23);
+            txtUsername.Size = new Size(196, 34);
             txtUsername.TabIndex = 1;
             txtUsername.TextChanged += txtUsername_TextChanged;
             // 
             // btnFind
             // 
-            btnFind.Location = new Point(290, 12);
+            btnFind.Kind = ButtonKind.Secondary;
+            btnFind.Location = new Point(366, 24);
             btnFind.Name = "btnFind";
-            btnFind.Size = new Size(70, 26);
+            btnFind.Size = new Size(74, 34);
             btnFind.TabIndex = 2;
             btnFind.Text = "Find";
-            btnFind.UseVisualStyleBackColor = true;
+            btnFind.UseVisualStyleBackColor = false;
             btnFind.Click += btnFind_Click;
             // 
             // lblQuestionCaption
             // 
             lblQuestionCaption.AutoSize = true;
-            lblQuestionCaption.Location = new Point(12, 56);
+            lblQuestionCaption.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblQuestionCaption.ForeColor = Theme.Text;
+            lblQuestionCaption.Location = new Point(28, 87);
             lblQuestionCaption.Name = "lblQuestionCaption";
-            lblQuestionCaption.Size = new Size(58, 15);
             lblQuestionCaption.TabIndex = 3;
             lblQuestionCaption.Text = "Question:";
             // 
             // lblQuestionText
             // 
-            lblQuestionText.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblQuestionText.Location = new Point(125, 56);
+            lblQuestionText.FillColor = Theme.HeaderBack;
+            lblQuestionText.Font = new Font("Segoe UI", 9.5F);
+            lblQuestionText.ForeColor = Theme.Text;
+            lblQuestionText.Location = new Point(160, 80);
             lblQuestionText.Name = "lblQuestionText";
-            lblQuestionText.Size = new Size(235, 32);
+            lblQuestionText.Radius = 8;
+            lblQuestionText.Size = new Size(280, 34);
             lblQuestionText.TabIndex = 4;
+            lblQuestionText.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // pnlReset
             // 
+            pnlReset.BackColor = Color.White;
             pnlReset.Controls.Add(txtConfirm);
             pnlReset.Controls.Add(lblConfirm);
             pnlReset.Controls.Add(txtNew);
@@ -87,90 +95,96 @@ namespace LeaveTrackerUI
             pnlReset.Controls.Add(txtAnswer);
             pnlReset.Controls.Add(lblAnswer);
             pnlReset.Enabled = false;
-            pnlReset.Location = new Point(0, 95);
+            pnlReset.Location = new Point(0, 132);
             pnlReset.Name = "pnlReset";
-            pnlReset.Size = new Size(380, 130);
+            pnlReset.Size = new Size(468, 160);
             pnlReset.TabIndex = 5;
             // 
             // lblAnswer
             // 
             lblAnswer.AutoSize = true;
-            lblAnswer.Location = new Point(12, 13);
+            lblAnswer.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblAnswer.ForeColor = Theme.Text;
+            lblAnswer.Location = new Point(28, 13);
             lblAnswer.Name = "lblAnswer";
-            lblAnswer.Size = new Size(48, 15);
             lblAnswer.TabIndex = 0;
             lblAnswer.Text = "Answer:";
             // 
             // txtAnswer
             // 
-            txtAnswer.Location = new Point(125, 9);
+            txtAnswer.Location = new Point(160, 6);
             txtAnswer.MaxLength = 50;
             txtAnswer.Name = "txtAnswer";
-            txtAnswer.Size = new Size(235, 23);
+            txtAnswer.Size = new Size(280, 34);
             txtAnswer.TabIndex = 1;
             // 
             // lblNew
             // 
             lblNew.AutoSize = true;
-            lblNew.Location = new Point(12, 51);
+            lblNew.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblNew.ForeColor = Theme.Text;
+            lblNew.Location = new Point(28, 65);
             lblNew.Name = "lblNew";
-            lblNew.Size = new Size(87, 15);
             lblNew.TabIndex = 2;
             lblNew.Text = "New password:";
             // 
             // txtNew
             // 
-            txtNew.Location = new Point(125, 47);
+            txtNew.Location = new Point(160, 58);
             txtNew.Name = "txtNew";
-            txtNew.PasswordChar = '*';
+            txtNew.PasswordChar = '●';
             txtNew.PlaceholderText = "At least 6 characters";
-            txtNew.Size = new Size(235, 23);
+            txtNew.Size = new Size(280, 34);
             txtNew.TabIndex = 3;
             // 
             // lblConfirm
             // 
             lblConfirm.AutoSize = true;
-            lblConfirm.Location = new Point(12, 89);
+            lblConfirm.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblConfirm.ForeColor = Theme.Text;
+            lblConfirm.Location = new Point(28, 117);
             lblConfirm.Name = "lblConfirm";
-            lblConfirm.Size = new Size(104, 15);
             lblConfirm.TabIndex = 4;
             lblConfirm.Text = "Confirm password:";
             // 
             // txtConfirm
             // 
-            txtConfirm.Location = new Point(125, 85);
+            txtConfirm.Location = new Point(160, 110);
             txtConfirm.Name = "txtConfirm";
-            txtConfirm.PasswordChar = '*';
-            txtConfirm.Size = new Size(235, 23);
+            txtConfirm.PasswordChar = '●';
+            txtConfirm.Size = new Size(280, 34);
             txtConfirm.TabIndex = 5;
             // 
             // btnReset
             // 
             btnReset.Enabled = false;
-            btnReset.Location = new Point(190, 240);
+            btnReset.Kind = ButtonKind.Primary;
+            btnReset.Location = new Point(310, 306);
             btnReset.Name = "btnReset";
-            btnReset.Size = new Size(80, 28);
+            btnReset.Size = new Size(130, 38);
             btnReset.TabIndex = 6;
-            btnReset.Text = "Reset";
-            btnReset.UseVisualStyleBackColor = true;
+            btnReset.Text = "Reset Password";
+            btnReset.UseVisualStyleBackColor = false;
             btnReset.Click += btnReset_Click;
             // 
             // btnCancel
             // 
             btnCancel.DialogResult = DialogResult.Cancel;
-            btnCancel.Location = new Point(280, 240);
+            btnCancel.Kind = ButtonKind.Secondary;
+            btnCancel.Location = new Point(200, 306);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(80, 28);
+            btnCancel.Size = new Size(100, 38);
             btnCancel.TabIndex = 7;
             btnCancel.Text = "Cancel";
-            btnCancel.UseVisualStyleBackColor = true;
+            btnCancel.UseVisualStyleBackColor = false;
             // 
             // ForgotPasswordForm
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.White;
             CancelButton = btnCancel;
-            ClientSize = new Size(380, 288);
+            ClientSize = new Size(468, 368);
             Controls.Add(btnCancel);
             Controls.Add(btnReset);
             Controls.Add(pnlReset);
@@ -179,6 +193,7 @@ namespace LeaveTrackerUI
             Controls.Add(btnFind);
             Controls.Add(txtUsername);
             Controls.Add(lblUsername);
+            Font = new Font("Segoe UI", 9.5F);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -194,18 +209,18 @@ namespace LeaveTrackerUI
         #endregion
 
         private Label lblUsername;
-        private TextBox txtUsername;
-        private Button btnFind;
+        private ModernTextBox txtUsername;
+        private ModernButton btnFind;
         private Label lblQuestionCaption;
-        private Label lblQuestionText;
+        private ChipLabel lblQuestionText;
         private Panel pnlReset;
         private Label lblAnswer;
-        private TextBox txtAnswer;
+        private ModernTextBox txtAnswer;
         private Label lblNew;
-        private TextBox txtNew;
+        private ModernTextBox txtNew;
         private Label lblConfirm;
-        private TextBox txtConfirm;
-        private Button btnReset;
-        private Button btnCancel;
+        private ModernTextBox txtConfirm;
+        private ModernButton btnReset;
+        private ModernButton btnCancel;
     }
 }

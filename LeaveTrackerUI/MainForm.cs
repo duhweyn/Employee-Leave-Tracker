@@ -27,6 +27,8 @@ namespace LeaveTrackerUI
             dtpFrom.Value = DateTime.Today.AddMonths(-1);
             dtpTo.Value = DateTime.Today.AddMonths(1);
 
+            lblUser.Text = "Signed in as " + currentName;
+
             // clicking empty space deselects the current row
             dgvRequests.MouseDown += dgvRequests_MouseDown;
             pnlFilter.Click += BlankArea_Click;
@@ -88,14 +90,22 @@ namespace LeaveTrackerUI
             dgvRequests.Columns["EndDate"].DefaultCellStyle.Format = "MMM dd, yyyy";
         }
 
+        // Same numbers as before, now shown on the three summary cards.
         private void UpdateSummary(List<LeaveRequest> shown)
         {
-            lblSummary.Text = $"Records: {shown.Count}    Days filed: {shown.Sum(r => r.Days)}";
+            int daysFiled = shown.Sum(r => r.Days);
+            cardRecords.ValueText = shown.Count.ToString();
+            cardDays.ValueText = $"{daysFiled} day(s)";
             lblRecordCount.Text = $"Records: {shown.Count}";
 
             int remaining = logic.GetRemaining(requests);
-            lblRemaining.Text = $"Remaining: {remaining} of {logic.GetAllowance()} day(s)";
-            lblRemaining.ForeColor = remaining <= 3 ? Color.Red : Color.Black;
+            int allowance = logic.GetAllowance();
+            cardRemaining.ValueText = $"{remaining} of {allowance} day(s)";
+            cardRemaining.Progress = allowance > 0 ? (float)remaining / allowance : 0f;
+
+            bool low = remaining <= 3;   // red warning, same rule as before
+            cardRemaining.ValueColor = low ? Theme.Danger : Theme.Text;
+            cardRemaining.Accent = low ? Theme.Danger : Theme.Primary;
         }
 
         private void ShowTime()
@@ -136,7 +146,7 @@ namespace LeaveTrackerUI
             ApplyFilter();
         }
 
-        // ---------- Add / Edit / Delete (shared by menu and toolbar) ----------
+        // ---------- Add / Edit / Delete (shared by menu and buttons) ----------
         private void addToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int available = logic.GetAvailableDays(requests, null);

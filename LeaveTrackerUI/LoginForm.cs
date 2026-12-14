@@ -72,5 +72,10 @@ namespace LeaveTrackerUI
         {
 
         }
+
+        private void logoBadge_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

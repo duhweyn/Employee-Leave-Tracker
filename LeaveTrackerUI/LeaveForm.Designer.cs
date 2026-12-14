@@ -25,10 +25,10 @@ namespace LeaveTrackerUI
             lblType = new Label();
             cboType = new ComboBox();
             lblReason = new Label();
-            txtReason = new TextBox();
-            lblAvailable = new Label();
-            btnSave = new Button();
-            btnCancel = new Button();
+            txtReason = new ModernTextBox();
+            lblAvailable = new ChipLabel();
+            btnSave = new ModernButton();
+            btnCancel = new ModernButton();
             errProvider = new ErrorProvider(components);
             ((System.ComponentModel.ISupportInitialize)nudDays).BeginInit();
             ((System.ComponentModel.ISupportInitialize)errProvider).BeginInit();
@@ -37,103 +37,114 @@ namespace LeaveTrackerUI
             // lblStart
             // 
             lblStart.AutoSize = true;
-            lblStart.Location = new Point(12, 18);
+            lblStart.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblStart.ForeColor = Theme.Text;
+            lblStart.Location = new Point(28, 34);
             lblStart.Name = "lblStart";
-            lblStart.Size = new Size(60, 15);
             lblStart.TabIndex = 0;
             lblStart.Text = "Start date:";
             // 
             // dtpStart
             // 
             dtpStart.Format = DateTimePickerFormat.Short;
-            dtpStart.Location = new Point(110, 14);
+            dtpStart.Location = new Point(140, 30);
             dtpStart.Name = "dtpStart";
-            dtpStart.Size = new Size(220, 23);
+            dtpStart.Size = new Size(252, 25);
             dtpStart.TabIndex = 1;
             // 
             // lblDays
             // 
             lblDays.AutoSize = true;
-            lblDays.Location = new Point(12, 56);
+            lblDays.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblDays.ForeColor = Theme.Text;
+            lblDays.Location = new Point(28, 86);
             lblDays.Name = "lblDays";
-            lblDays.Size = new Size(35, 15);
             lblDays.TabIndex = 2;
             lblDays.Text = "Days:";
             // 
             // nudDays
             // 
-            nudDays.Location = new Point(110, 52);
+            nudDays.BorderStyle = BorderStyle.FixedSingle;
+            nudDays.Location = new Point(140, 82);
             nudDays.Maximum = new decimal(new int[] { 365, 0, 0, 0 });
             nudDays.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             nudDays.Name = "nudDays";
-            nudDays.Size = new Size(80, 23);
+            nudDays.Size = new Size(110, 25);
             nudDays.TabIndex = 3;
             nudDays.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
             // lblType
             // 
             lblType.AutoSize = true;
-            lblType.Location = new Point(12, 94);
+            lblType.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblType.ForeColor = Theme.Text;
+            lblType.Location = new Point(28, 138);
             lblType.Name = "lblType";
-            lblType.Size = new Size(65, 15);
             lblType.TabIndex = 4;
             lblType.Text = "Leave type:";
             // 
             // cboType
             // 
+            cboType.BackColor = Color.White;
             cboType.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboType.FlatStyle = FlatStyle.Flat;
             cboType.FormattingEnabled = true;
-            cboType.Location = new Point(110, 90);
+            cboType.Location = new Point(140, 134);
             cboType.Name = "cboType";
-            cboType.Size = new Size(220, 23);
+            cboType.Size = new Size(252, 25);
             cboType.TabIndex = 5;
             // 
             // lblReason
             // 
             lblReason.AutoSize = true;
-            lblReason.Location = new Point(12, 132);
+            lblReason.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblReason.ForeColor = Theme.Text;
+            lblReason.Location = new Point(28, 191);
             lblReason.Name = "lblReason";
-            lblReason.Size = new Size(48, 15);
             lblReason.TabIndex = 6;
             lblReason.Text = "Reason:";
             // 
             // txtReason
             // 
-            txtReason.Location = new Point(110, 128);
+            txtReason.Location = new Point(140, 183);
             txtReason.MaxLength = 50;
             txtReason.Name = "txtReason";
-            txtReason.Size = new Size(220, 23);
+            txtReason.Size = new Size(252, 34);
             txtReason.TabIndex = 7;
             // 
             // lblAvailable
             // 
-            lblAvailable.AutoSize = true;
-            lblAvailable.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblAvailable.Location = new Point(12, 172);
+            lblAvailable.FillColor = Theme.InfoSoft;
+            lblAvailable.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+            lblAvailable.ForeColor = Theme.Info;
+            lblAvailable.Location = new Point(140, 234);
             lblAvailable.Name = "lblAvailable";
-            lblAvailable.Size = new Size(98, 15);
+            lblAvailable.Size = new Size(200, 28);
             lblAvailable.TabIndex = 8;
             lblAvailable.Text = "Available: 0 day(s)";
+            lblAvailable.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // btnSave
             // 
-            btnSave.Location = new Point(160, 215);
+            btnSave.Kind = ButtonKind.Primary;
+            btnSave.Location = new Point(282, 288);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(80, 28);
+            btnSave.Size = new Size(110, 38);
             btnSave.TabIndex = 9;
             btnSave.Text = "Save";
-            btnSave.UseVisualStyleBackColor = true;
+            btnSave.UseVisualStyleBackColor = false;
             btnSave.Click += btnSave_Click;
             // 
             // btnCancel
             // 
             btnCancel.DialogResult = DialogResult.Cancel;
-            btnCancel.Location = new Point(250, 215);
+            btnCancel.Kind = ButtonKind.Secondary;
+            btnCancel.Location = new Point(172, 288);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(80, 28);
+            btnCancel.Size = new Size(100, 38);
             btnCancel.TabIndex = 10;
             btnCancel.Text = "Cancel";
-            btnCancel.UseVisualStyleBackColor = true;
+            btnCancel.UseVisualStyleBackColor = false;
             // 
             // errProvider
             // 
@@ -142,10 +153,11 @@ namespace LeaveTrackerUI
             // LeaveForm
             // 
             AcceptButton = btnSave;
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.White;
             CancelButton = btnCancel;
-            ClientSize = new Size(350, 265);
+            ClientSize = new Size(420, 350);
             Controls.Add(btnCancel);
             Controls.Add(btnSave);
             Controls.Add(lblAvailable);
@@ -157,6 +169,7 @@ namespace LeaveTrackerUI
             Controls.Add(lblDays);
             Controls.Add(dtpStart);
             Controls.Add(lblStart);
+            Font = new Font("Segoe UI", 9.5F);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -178,10 +191,10 @@ namespace LeaveTrackerUI
         private Label lblType;
         private ComboBox cboType;
         private Label lblReason;
-        private TextBox txtReason;
-        private Label lblAvailable;
-        private Button btnSave;
-        private Button btnCancel;
+        private ModernTextBox txtReason;
+        private ChipLabel lblAvailable;
+        private ModernButton btnSave;
+        private ModernButton btnCancel;
         private ErrorProvider errProvider;
     }
 }

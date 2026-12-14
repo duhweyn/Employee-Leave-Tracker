@@ -18,135 +18,145 @@ namespace LeaveTrackerUI
         private void InitializeComponent()
         {
             lblUsername = new Label();
-            txtUsername = new TextBox();
+            txtUsername = new ModernTextBox();
             lblPassword = new Label();
-            txtPassword = new TextBox();
+            txtPassword = new ModernTextBox();
             lblConfirm = new Label();
-            txtConfirm = new TextBox();
+            txtConfirm = new ModernTextBox();
             lblQuestion = new Label();
             cboQuestion = new ComboBox();
             lblAnswer = new Label();
-            txtAnswer = new TextBox();
-            btnCreate = new Button();
-            btnCancel = new Button();
+            txtAnswer = new ModernTextBox();
+            btnCreate = new ModernButton();
+            btnCancel = new ModernButton();
             SuspendLayout();
             // 
             // lblUsername
             // 
             lblUsername.AutoSize = true;
-            lblUsername.Location = new Point(12, 18);
+            lblUsername.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblUsername.ForeColor = Theme.Text;
+            lblUsername.Location = new Point(28, 31);
             lblUsername.Name = "lblUsername";
-            lblUsername.Size = new Size(63, 15);
             lblUsername.TabIndex = 0;
             lblUsername.Text = "Username:";
             // 
             // txtUsername
             // 
-            txtUsername.Location = new Point(125, 14);
+            txtUsername.Location = new Point(160, 24);
             txtUsername.MaxLength = 20;
             txtUsername.Name = "txtUsername";
             txtUsername.PlaceholderText = "3-20 letters or numbers";
-            txtUsername.Size = new Size(235, 23);
+            txtUsername.Size = new Size(280, 34);
             txtUsername.TabIndex = 1;
             // 
             // lblPassword
             // 
             lblPassword.AutoSize = true;
-            lblPassword.Location = new Point(12, 56);
+            lblPassword.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblPassword.ForeColor = Theme.Text;
+            lblPassword.Location = new Point(28, 83);
             lblPassword.Name = "lblPassword";
-            lblPassword.Size = new Size(60, 15);
             lblPassword.TabIndex = 2;
             lblPassword.Text = "Password:";
             // 
             // txtPassword
             // 
-            txtPassword.Location = new Point(125, 52);
+            txtPassword.Location = new Point(160, 76);
             txtPassword.Name = "txtPassword";
-            txtPassword.PasswordChar = '*';
+            txtPassword.PasswordChar = '●';
             txtPassword.PlaceholderText = "At least 6 characters";
-            txtPassword.Size = new Size(235, 23);
+            txtPassword.Size = new Size(280, 34);
             txtPassword.TabIndex = 3;
             // 
             // lblConfirm
             // 
             lblConfirm.AutoSize = true;
-            lblConfirm.Location = new Point(12, 94);
+            lblConfirm.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblConfirm.ForeColor = Theme.Text;
+            lblConfirm.Location = new Point(28, 135);
             lblConfirm.Name = "lblConfirm";
-            lblConfirm.Size = new Size(104, 15);
             lblConfirm.TabIndex = 4;
             lblConfirm.Text = "Confirm password:";
             // 
             // txtConfirm
             // 
-            txtConfirm.Location = new Point(125, 90);
+            txtConfirm.Location = new Point(160, 128);
             txtConfirm.Name = "txtConfirm";
-            txtConfirm.PasswordChar = '*';
-            txtConfirm.Size = new Size(235, 23);
+            txtConfirm.PasswordChar = '●';
+            txtConfirm.Size = new Size(280, 34);
             txtConfirm.TabIndex = 5;
             // 
             // lblQuestion
             // 
             lblQuestion.AutoSize = true;
-            lblQuestion.Location = new Point(12, 132);
+            lblQuestion.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblQuestion.ForeColor = Theme.Text;
+            lblQuestion.Location = new Point(28, 191);
             lblQuestion.Name = "lblQuestion";
-            lblQuestion.Size = new Size(98, 15);
             lblQuestion.TabIndex = 6;
             lblQuestion.Text = "Security question:";
             // 
             // cboQuestion
             // 
+            cboQuestion.BackColor = Color.White;
             cboQuestion.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboQuestion.DropDownWidth = 260;
+            cboQuestion.DropDownWidth = 300;
+            cboQuestion.FlatStyle = FlatStyle.Flat;
             cboQuestion.FormattingEnabled = true;
-            cboQuestion.Location = new Point(125, 128);
+            cboQuestion.Location = new Point(160, 187);
             cboQuestion.Name = "cboQuestion";
-            cboQuestion.Size = new Size(235, 23);
+            cboQuestion.Size = new Size(280, 25);
             cboQuestion.TabIndex = 7;
             // 
             // lblAnswer
             // 
             lblAnswer.AutoSize = true;
-            lblAnswer.Location = new Point(12, 170);
+            lblAnswer.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblAnswer.ForeColor = Theme.Text;
+            lblAnswer.Location = new Point(28, 243);
             lblAnswer.Name = "lblAnswer";
-            lblAnswer.Size = new Size(48, 15);
             lblAnswer.TabIndex = 8;
             lblAnswer.Text = "Answer:";
             // 
             // txtAnswer
             // 
-            txtAnswer.Location = new Point(125, 166);
+            txtAnswer.Location = new Point(160, 236);
             txtAnswer.MaxLength = 50;
             txtAnswer.Name = "txtAnswer";
-            txtAnswer.Size = new Size(235, 23);
+            txtAnswer.Size = new Size(280, 34);
             txtAnswer.TabIndex = 9;
             // 
             // btnCreate
             // 
-            btnCreate.Location = new Point(190, 220);
+            btnCreate.Kind = ButtonKind.Primary;
+            btnCreate.Location = new Point(310, 296);
             btnCreate.Name = "btnCreate";
-            btnCreate.Size = new Size(80, 28);
+            btnCreate.Size = new Size(130, 38);
             btnCreate.TabIndex = 10;
-            btnCreate.Text = "Create";
-            btnCreate.UseVisualStyleBackColor = true;
+            btnCreate.Text = "Create Account";
+            btnCreate.UseVisualStyleBackColor = false;
             btnCreate.Click += btnCreate_Click;
             // 
             // btnCancel
             // 
             btnCancel.DialogResult = DialogResult.Cancel;
-            btnCancel.Location = new Point(280, 220);
+            btnCancel.Kind = ButtonKind.Secondary;
+            btnCancel.Location = new Point(200, 296);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(80, 28);
+            btnCancel.Size = new Size(100, 38);
             btnCancel.TabIndex = 11;
             btnCancel.Text = "Cancel";
-            btnCancel.UseVisualStyleBackColor = true;
+            btnCancel.UseVisualStyleBackColor = false;
             // 
             // CreateAccountForm
             // 
             AcceptButton = btnCreate;
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.White;
             CancelButton = btnCancel;
-            ClientSize = new Size(380, 268);
+            ClientSize = new Size(468, 358);
             Controls.Add(btnCancel);
             Controls.Add(btnCreate);
             Controls.Add(txtAnswer);
@@ -159,6 +169,7 @@ namespace LeaveTrackerUI
             Controls.Add(lblPassword);
             Controls.Add(txtUsername);
             Controls.Add(lblUsername);
+            Font = new Font("Segoe UI", 9.5F);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -172,16 +183,16 @@ namespace LeaveTrackerUI
         #endregion
 
         private Label lblUsername;
-        private TextBox txtUsername;
+        private ModernTextBox txtUsername;
         private Label lblPassword;
-        private TextBox txtPassword;
+        private ModernTextBox txtPassword;
         private Label lblConfirm;
-        private TextBox txtConfirm;
+        private ModernTextBox txtConfirm;
         private Label lblQuestion;
         private ComboBox cboQuestion;
         private Label lblAnswer;
-        private TextBox txtAnswer;
-        private Button btnCreate;
-        private Button btnCancel;
+        private ModernTextBox txtAnswer;
+        private ModernButton btnCreate;
+        private ModernButton btnCancel;
     }
 }
