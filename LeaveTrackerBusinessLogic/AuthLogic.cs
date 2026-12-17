@@ -183,6 +183,7 @@ namespace LeaveTrackerBusinessLogic
             // The account's saved leave requests go with it, so a new account
             // created with the same username doesn't inherit them.
             leaveStore.Delete(registeredName);
+            new EmployeeStore().Delete(registeredName);
             return true;
         }
     }

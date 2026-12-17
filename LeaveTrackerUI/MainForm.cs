@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using LeaveTrackerBusinessLogic;
 using LeaveTrackerData;
 
@@ -16,6 +16,14 @@ namespace LeaveTrackerUI
         {
             InitializeComponent();
             currentName = name;
+
+            var employeesMenu = new ToolStripMenuItem("Employees");
+            employeesMenu.Click += (s, e) =>
+            {
+                using var form = new EmployeesForm(currentName);
+                form.ShowDialog(this);
+            };
+            menuStrip1.Items.Insert(1, employeesMenu);
         }
 
         private void MainForm_Load(object sender, EventArgs e)
