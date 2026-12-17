@@ -20,7 +20,7 @@ namespace LeaveTrackerUI
             var employeesMenu = new ToolStripMenuItem("Employees");
             employeesMenu.Click += (s, e) =>
             {
-                using var form = new EmployeesForm(currentName);
+                using var form = new EmployeesForm(currentName, requests, () => SetDirty(true));
                 form.ShowDialog(this);
 
                 // drop the leaves of deleted employees

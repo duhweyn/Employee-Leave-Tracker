@@ -27,8 +27,13 @@ namespace LeaveTrackerUI
         };
         private readonly Label lblTotal = new Label { Dock = DockStyle.Bottom, Height = 32, ForeColor = Theme.Muted, TextAlign = ContentAlignment.MiddleLeft };
 
-        public EmployeesForm(string username)
+        private readonly List<LeaveRequest> requests;
+        private readonly Action changed;
+
+        public EmployeesForm(string username, List<LeaveRequest> requests, Action changed)
         {
+            this.requests = requests;
+            this.changed = changed;
             this.username = username;
             Text = "Employees";
             ClientSize = new Size(760, 480);
@@ -40,6 +45,7 @@ namespace LeaveTrackerUI
 
             var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48 };
             bar.Controls.Add(txtSearch);
+            bar.Controls.Add(MakeButton("View", (s, e) => ViewEmployee()));
             bar.Controls.Add(MakeButton("Add", (s, e) => AddEmployee()));
             bar.Controls.Add(MakeButton("Edit", (s, e) => EditEmployee()));
             bar.Controls.Add(MakeButton("Delete", (s, e) => DeleteEmployee()));
@@ -49,7 +55,7 @@ namespace LeaveTrackerUI
             Controls.Add(lblTotal);
 
             txtSearch.TextChanged += (s, e) => ShowList();
-            grid.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) EditEmployee(); };
+            grid.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) ViewEmployee(); };
             Load += (s, e) =>
             {
                 try { employees = store.Load(username); }
@@ -89,6 +95,15 @@ namespace LeaveTrackerUI
             if (grid.Columns["JoinDate"] is DataGridViewColumn column)
                 column.DefaultCellStyle.Format = "MMM dd, yyyy";
             lblTotal.Text = $"Total Employees: {employees.Count}";
+        }
+
+        private void ViewEmployee()
+        {
+            Employee? selected = Selected;
+            if (selected == null) { MessageBox.Show("Select an employee to view."); return; }
+
+            using var details = new EmployeeDetailsForm(selected, requests, changed);
+            details.ShowDialog(this);
         }
 
         private void AddEmployee()
