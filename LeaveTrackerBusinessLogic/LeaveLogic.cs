@@ -1,4 +1,4 @@
-using LeaveTrackerData;
+﻿using LeaveTrackerData;
 
 namespace LeaveTrackerBusinessLogic
 {
@@ -57,7 +57,7 @@ namespace LeaveTrackerBusinessLogic
 
         public string[] GetLeaveTypes()
         {
-            return new string[] { "Vacation", "Sick", "Emergency", "Others" };
+            return new string[] { "Vacation", "Sick", "Unpaid", "Half Day", "Other" };
         }
 
         // Allowance minus all days already filed
@@ -72,6 +72,13 @@ namespace LeaveTrackerBusinessLogic
             int remaining = GetRemaining(requests);
             if (editing != null) remaining += editing.Days;
             return remaining;
+        }
+
+        // True if this employee already has a leave on any of these dates
+        public bool Overlaps(List<LeaveRequest> requests, int employeeId, DateTime start, DateTime end, LeaveRequest? editing)
+        {
+            return requests.Any(r => r != editing && r.EmployeeId == employeeId &&
+                r.StartDate.Date <= end.Date && r.EndDate.Date >= start.Date);
         }
 
         // Highest existing ID + 1 (or 1 if the list is empty)

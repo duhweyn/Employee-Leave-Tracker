@@ -22,6 +22,11 @@ namespace LeaveTrackerUI
             {
                 using var form = new EmployeesForm(currentName);
                 form.ShowDialog(this);
+
+                // drop the leaves of deleted employees
+                var ids = new EmployeeStore().Load(currentName).Select(x => x.Id).ToHashSet();
+                if (requests.RemoveAll(r => r.EmployeeId != 0 && !ids.Contains(r.EmployeeId)) > 0) SetDirty(true);
+                ApplyFilter();
             };
             menuStrip1.Items.Insert(1, employeesMenu);
         }
@@ -77,9 +82,12 @@ namespace LeaveTrackerUI
         {
             string keyword = txtSearch.Text.Trim().ToLower();
 
-            List<LeaveRequest> shown = requests.Where(r =>
+            var names = new EmployeeStore().Load(currentName).ToDictionary(x => x.Id, x => x.Name);
+            foreach (LeaveRequest r in requests) r.EmployeeName = names.GetValueOrDefault(r.EmployeeId, "");
+
+            List<LeaveRequest> shown = requests.Where(r => r.EmployeeName != "" &&
                 (cboFilterType.Text == "All" || r.LeaveType == cboFilterType.Text) &&
-                (keyword == "" || r.Reason.ToLower().Contains(keyword)) &&
+                (keyword == "" || r.Reason.ToLower().Contains(keyword) || r.EmployeeName.ToLower().Contains(keyword)) &&
                 (!chkDateRange.Checked ||
                     (r.StartDate.Date >= dtpFrom.Value.Date && r.StartDate.Date <= dtpTo.Value.Date)))
                 .OrderByDescending(r => r.StartDate)   // newest dates on top
@@ -94,6 +102,7 @@ namespace LeaveTrackerUI
         {
             if (dgvRequests.Columns.Count == 0) return;
             dgvRequests.Columns["Id"].Visible = false;
+            dgvRequests.Columns["EmployeeName"].DisplayIndex = 0;
             dgvRequests.Columns["StartDate"].DefaultCellStyle.Format = "MMM dd, yyyy";
             dgvRequests.Columns["EndDate"].DefaultCellStyle.Format = "MMM dd, yyyy";
         }
@@ -101,19 +110,11 @@ namespace LeaveTrackerUI
         // Same numbers as before, now shown on the three summary cards.
         private void UpdateSummary(List<LeaveRequest> shown)
         {
-            int daysFiled = shown.Sum(r => r.Days);
+            double daysFiled = shown.Sum(r => r.Units);
+            cardRemaining.Visible = false;   // HR view has no personal allowance
             cardRecords.ValueText = shown.Count.ToString();
             cardDays.ValueText = $"{daysFiled} day(s)";
             lblRecordCount.Text = $"Records: {shown.Count}";
-
-            int remaining = logic.GetRemaining(requests);
-            int allowance = logic.GetAllowance();
-            cardRemaining.ValueText = $"{remaining} of {allowance} day(s)";
-            cardRemaining.Progress = allowance > 0 ? (float)remaining / allowance : 0f;
-
-            bool low = remaining <= 3;   // red warning, same rule as before
-            cardRemaining.ValueColor = low ? Theme.Danger : Theme.Text;
-            cardRemaining.Accent = low ? Theme.Danger : Theme.Primary;
         }
 
         private void ShowTime()
@@ -157,42 +158,37 @@ namespace LeaveTrackerUI
         // ---------- Add / Edit / Delete (shared by menu and buttons) ----------
         private void addToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            int available = logic.GetAvailableDays(requests, null);
-
-            using (LeaveForm form = new LeaveForm(available))
+            List<Employee> employees = new EmployeeStore().Load(currentName);
+            if (employees.Count == 0)
             {
-                if (form.ShowDialog(this) == DialogResult.OK)
-                {
-                    LeaveRequest newRequest = form.GetRequest();
-                    newRequest.Id = logic.GetNextId(requests);
-                    requests.Add(newRequest);
-                    SetDirty(true);
-                    ApplyFilter();
-                    lblStatus.Text = "Leave request added.";
-                }
+                MessageBox.Show("Add an employee first (Employees menu).");
+                return;
             }
+
+            using var form = new RequestLeaveForm(employees, requests);
+            if (form.ShowDialog(this) != DialogResult.OK) return;
+
+            form.Result.Id = logic.GetNextId(requests);
+            requests.Add(form.Result);
+            SetDirty(true);
+            ApplyFilter();
+            lblStatus.Text = "Leave added. Press Save to keep it.";
         }
 
         private void editToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (dgvRequests.CurrentRow == null)
+            if (dgvRequests.CurrentRow?.DataBoundItem is not LeaveRequest selected)
             {
                 MessageBox.Show("Select a leave request to edit.");
                 return;
             }
 
-            LeaveRequest selected = (LeaveRequest)dgvRequests.CurrentRow.DataBoundItem;
-            int available = logic.GetAvailableDays(requests, selected);
+            using var form = new RequestLeaveForm(new EmployeeStore().Load(currentName), requests, selected);
+            if (form.ShowDialog(this) != DialogResult.OK) return;
 
-            using (LeaveForm form = new LeaveForm(available, selected))
-            {
-                if (form.ShowDialog(this) == DialogResult.OK)
-                {
-                    SetDirty(true);
-                    ApplyFilter();
-                    lblStatus.Text = "Leave request updated.";
-                }
-            }
+            SetDirty(true);
+            ApplyFilter();
+            lblStatus.Text = "Leave updated. Press Save to keep it.";
         }
 
         private void deleteToolStripMenuItem_Click(object sender, EventArgs e)

@@ -1,4 +1,4 @@
-using LeaveTrackerData;
+﻿using LeaveTrackerData;
 
 namespace LeaveTrackerUI
 {
@@ -96,7 +96,7 @@ namespace LeaveTrackerUI
             using var dialog = new EmployeeDialog(employees, null);
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
-            dialog.Result.Id = employees.Count > 0 ? employees.Max(e => e.Id) + 1 : 1;
+            dialog.Result.Id = (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             employees.Add(dialog.Result);
             SaveAndRefresh();
         }
