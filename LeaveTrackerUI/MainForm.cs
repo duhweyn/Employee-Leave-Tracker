@@ -18,17 +18,38 @@ namespace LeaveTrackerUI
             currentName = name;
 
             var employeesMenu = new ToolStripMenuItem("Employees");
-            employeesMenu.Click += (s, e) =>
-            {
-                using var form = new EmployeesForm(currentName, requests, () => SetDirty(true));
-                form.ShowDialog(this);
-
-                // drop the leaves of deleted employees
-                var ids = new EmployeeStore().Load(currentName).Select(x => x.Id).ToHashSet();
-                if (requests.RemoveAll(r => r.EmployeeId != 0 && !ids.Contains(r.EmployeeId)) > 0) SetDirty(true);
-                ApplyFilter();
-            };
+            employeesMenu.Click += (s, e) => OpenEmployees();
             menuStrip1.Items.Insert(1, employeesMenu);
+
+            // the dashboard replaces the old personal leave list
+            dashboard = new DashboardPanel(OpenEmployees,
+                () => addToolStripMenuItem_Click(this, EventArgs.Empty), OpenDetails);
+            Controls.Add(dashboard);
+            dashboard.BringToFront();   // so it fills the space left by the header and menu
+            tlpContent.Visible = false;
+            editToolStripMenuItem.Visible = false;     // edit and delete are in employee details
+            deleteToolStripMenuItem.Visible = false;
+            WindowState = FormWindowState.Maximized;
+        }
+
+        private DashboardPanel? dashboard;
+
+        private void OpenEmployees()
+        {
+            using var form = new EmployeesForm(currentName, requests, () => SetDirty(true));
+            form.ShowDialog(this);
+
+            // drop the leaves of deleted employees
+            var ids = new EmployeeStore().Load(currentName).Select(x => x.Id).ToHashSet();
+            if (requests.RemoveAll(r => r.EmployeeId != 0 && !ids.Contains(r.EmployeeId)) > 0) SetDirty(true);
+            ApplyFilter();
+        }
+
+        private void OpenDetails(Employee employee)
+        {
+            using var form = new EmployeeDetailsForm(employee, requests, () => SetDirty(true));
+            form.ShowDialog(this);
+            ApplyFilter();
         }
 
         private void MainForm_Load(object sender, EventArgs e)
@@ -78,43 +99,15 @@ namespace LeaveTrackerUI
             UpdateTitle();
         }
 
+        // Refreshes the dashboard after any change
         private void ApplyFilter()
         {
-            string keyword = txtSearch.Text.Trim().ToLower();
+            if (dashboard == null) return;
 
-            var names = new EmployeeStore().Load(currentName).ToDictionary(x => x.Id, x => x.Name);
-            foreach (LeaveRequest r in requests) r.EmployeeName = names.GetValueOrDefault(r.EmployeeId, "");
-
-            List<LeaveRequest> shown = requests.Where(r => r.EmployeeName != "" &&
-                (cboFilterType.Text == "All" || r.LeaveType == cboFilterType.Text) &&
-                (keyword == "" || r.Reason.ToLower().Contains(keyword) || r.EmployeeName.ToLower().Contains(keyword)) &&
-                (!chkDateRange.Checked ||
-                    (r.StartDate.Date >= dtpFrom.Value.Date && r.StartDate.Date <= dtpTo.Value.Date)))
-                .OrderByDescending(r => r.StartDate)   // newest dates on top
-                .ToList();
-
-            dgvRequests.DataSource = shown;
-            FormatGrid();
-            UpdateSummary(shown);
-        }
-
-        private void FormatGrid()
-        {
-            if (dgvRequests.Columns.Count == 0) return;
-            dgvRequests.Columns["Id"].Visible = false;
-            dgvRequests.Columns["EmployeeName"].DisplayIndex = 0;
-            dgvRequests.Columns["StartDate"].DefaultCellStyle.Format = "MMM dd, yyyy";
-            dgvRequests.Columns["EndDate"].DefaultCellStyle.Format = "MMM dd, yyyy";
-        }
-
-        // Same numbers as before, now shown on the three summary cards.
-        private void UpdateSummary(List<LeaveRequest> shown)
-        {
-            double daysFiled = shown.Sum(r => r.Units);
-            cardRemaining.Visible = false;   // HR view has no personal allowance
-            cardRecords.ValueText = shown.Count.ToString();
-            cardDays.ValueText = $"{daysFiled} day(s)";
-            lblRecordCount.Text = $"Records: {shown.Count}";
+            List<Employee> employees = new EmployeeStore().Load(currentName);
+            var ids = employees.Select(x => x.Id).ToHashSet();
+            dashboard.ShowData(employees, requests.Where(r => ids.Contains(r.EmployeeId)).ToList());
+            lblRecordCount.Text = $"Records: {requests.Count(r => ids.Contains(r.EmployeeId))}";
         }
 
         private void ShowTime()
