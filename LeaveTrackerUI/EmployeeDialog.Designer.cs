@@ -1,4 +1,4 @@
-﻿namespace LeaveTrackerUI
+namespace LeaveTrackerUI
 {
     partial class EmployeeDialog
     {
@@ -18,76 +18,85 @@
         private void InitializeComponent()
         {
             lblName = new Label();
-            txtName = new TextBox();
+            txtName = new ModernTextBox();
             lblEmail = new Label();
-            txtEmail = new TextBox();
+            txtEmail = new ModernTextBox();
             lblJoin = new Label();
             dtpJoin = new DateTimePicker();
-            btnSave = new Button();
+            btnSave = new ModernButton();
             SuspendLayout();
             // 
             // lblName
             // 
             lblName.AutoSize = true;
-            lblName.Location = new Point(20, 16);
+            lblName.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblName.ForeColor = Color.FromArgb(17, 24, 39);
+            lblName.Location = new Point(24, 22);
             lblName.Name = "lblName";
-            lblName.Size = new Size(51, 19);
+            lblName.Size = new Size(48, 17);
             lblName.TabIndex = 0;
             lblName.Text = "Name *";
             // 
             // txtName
             // 
-            txtName.Location = new Point(20, 38);
+            txtName.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtName.Location = new Point(24, 44);
             txtName.MaxLength = 80;
             txtName.Name = "txtName";
-            txtName.Size = new Size(300, 25);
+            txtName.PlaceholderText = "Enter full name";
+            txtName.Size = new Size(322, 34);
             txtName.TabIndex = 1;
+            txtName.TabStop = false;
             // 
             // lblEmail
             // 
             lblEmail.AutoSize = true;
-            lblEmail.Location = new Point(20, 78);
+            lblEmail.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblEmail.ForeColor = Color.FromArgb(17, 24, 39);
+            lblEmail.Location = new Point(24, 94);
             lblEmail.Name = "lblEmail";
-            lblEmail.Size = new Size(106, 19);
+            lblEmail.Size = new Size(105, 17);
             lblEmail.TabIndex = 2;
             lblEmail.Text = "Email (optional)";
             // 
             // txtEmail
             // 
-            txtEmail.Location = new Point(20, 100);
+            txtEmail.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtEmail.Location = new Point(24, 116);
             txtEmail.MaxLength = 120;
             txtEmail.Name = "txtEmail";
-            txtEmail.Size = new Size(300, 25);
+            txtEmail.PlaceholderText = "Enter email address";
+            txtEmail.Size = new Size(322, 34);
             txtEmail.TabIndex = 3;
+            txtEmail.TabStop = false;
             // 
             // lblJoin
             // 
             lblJoin.AutoSize = true;
-            lblJoin.Location = new Point(20, 140);
+            lblJoin.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblJoin.ForeColor = Color.FromArgb(17, 24, 39);
+            lblJoin.Location = new Point(24, 166);
             lblJoin.Name = "lblJoin";
-            lblJoin.Size = new Size(84, 19);
+            lblJoin.Size = new Size(79, 17);
             lblJoin.TabIndex = 4;
             lblJoin.Text = "Joining date";
             // 
             // dtpJoin
             // 
+            dtpJoin.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             dtpJoin.Format = DateTimePickerFormat.Long;
-            dtpJoin.Location = new Point(20, 162);
+            dtpJoin.Location = new Point(24, 190);
             dtpJoin.Name = "dtpJoin";
-            dtpJoin.Size = new Size(300, 25);
+            dtpJoin.Size = new Size(322, 25);
             dtpJoin.TabIndex = 5;
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.FromArgb(79, 70, 229);
-            btnSave.FlatStyle = FlatStyle.Flat;
-            btnSave.ForeColor = Color.White;
-            btnSave.Location = new Point(20, 208);
+            btnSave.Location = new Point(24, 240);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(300, 34);
+            btnSave.Size = new Size(322, 40);
             btnSave.TabIndex = 6;
             btnSave.Text = "Save";
-            btnSave.UseVisualStyleBackColor = false;
             btnSave.Click += btnSave_Click;
             // 
             // EmployeeDialog
@@ -95,8 +104,8 @@
             AcceptButton = btnSave;
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            BackColor = Color.FromArgb(244, 245, 249);
-            ClientSize = new Size(340, 270);
+            BackColor = Color.White;
+            ClientSize = new Size(370, 304);
             Controls.Add(lblName);
             Controls.Add(txtName);
             Controls.Add(lblEmail);
@@ -118,11 +127,11 @@
         #endregion
 
         private Label lblName;
-        private TextBox txtName;
+        private ModernTextBox txtName;
         private Label lblEmail;
-        private TextBox txtEmail;
+        private ModernTextBox txtEmail;
         private Label lblJoin;
         private DateTimePicker dtpJoin;
-        private Button btnSave;
+        private ModernButton btnSave;
     }
 }
