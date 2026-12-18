@@ -75,18 +75,20 @@ namespace LeaveTrackerUI
         {
             counts = logic.GetLeaveTypes().ToDictionary(t => t, t => 0.0);
             double total = 0;
-            int working = 0;
+            double working = 0;
 
             for (DateTime d = month; d.Month == month.Month; d = d.AddDays(1))
             {
-                // weekdays from today to the end of the month
-                if (d >= DateTime.Today && d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday) working++;
+                // weekdays from today to the end of the month, minus the days this employee is on leave
+                bool workday = d >= DateTime.Today && d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday;
+                if (workday) working++;
 
                 if (LeaveOn(d) is LeaveRequest leave)
                 {
                     double units = leave.LeaveType == "Half Day" ? 0.5 : 1;
                     counts[leave.LeaveType] = counts.GetValueOrDefault(leave.LeaveType) + units;
                     total += units;
+                    if (workday) working -= units;
                 }
             }
 
