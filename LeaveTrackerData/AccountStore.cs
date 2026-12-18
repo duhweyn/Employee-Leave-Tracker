@@ -1,56 +1,77 @@
-using System.Text.Json;
+using Microsoft.Data.SqlClient;
 
 namespace LeaveTrackerData
 {
-    // The "database": reads and writes the list of accounts as a JSON file.
+    // The "database" layer for accounts: reads and writes the Accounts table.
     public class AccountStore
     {
-        private static readonly JsonSerializerOptions options = new JsonSerializerOptions { WriteIndented = true };
-        private readonly string filePath;
-
-        // Default location: %AppData%\EmployeeLeaveTracker\accounts.json
-        // (shared by the console app and the Windows Forms app)
-        public static string DefaultPath => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "EmployeeLeaveTracker", "accounts.json");
-
-        public AccountStore() : this(DefaultPath) { }
-
-        public AccountStore(string filePath)
-        {
-            this.filePath = filePath;
-        }
-
-        public string FilePath => filePath;
-
-        // True once accounts.json has been created (even if it holds no accounts).
-        public bool Exists => File.Exists(filePath);
-
         public List<Account> Load()
         {
-            if (!File.Exists(filePath)) return new List<Account>();
+            List<Account> accounts = new List<Account>();
 
-            try
+            using SqlConnection connection = Db.Open();
+            using SqlCommand command = new SqlCommand(
+                @"SELECT AccountId, Username, PasswordHash, SecurityQuestion, SecurityAnswerHash, Balance
+                  FROM Accounts ORDER BY AccountId", connection);
+            using SqlDataReader reader = command.ExecuteReader();
+
+            while (reader.Read())
             {
-                string json = File.ReadAllText(filePath);
-                return JsonSerializer.Deserialize<List<Account>>(json) ?? new List<Account>();
+                accounts.Add(new Account
+                {
+                    AccountId = reader.GetInt32(0),
+                    Username = reader.GetString(1),
+                    PasswordHash = reader.GetString(2),
+                    SecurityQuestion = reader.GetString(3),
+                    SecurityAnswerHash = reader.GetString(4),
+                    Balance = reader.GetInt32(5)
+                });
             }
-            catch (JsonException)
-            {
-                // Unreadable file: keep a copy instead of silently overwriting it.
-                File.Move(filePath, filePath + ".corrupt", true);
-                return new List<Account>();
-            }
+            return accounts;
         }
 
-        public void Save(List<Account> accounts)
+        public void Add(Account account)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+            using SqlConnection connection = Db.Open();
+            using SqlCommand command = new SqlCommand(
+                @"INSERT INTO Accounts (Username, PasswordHash, SecurityQuestion, SecurityAnswerHash, Balance)
+                  VALUES (@username, @passwordHash, @question, @answerHash, @balance)", connection);
+            command.Parameters.AddWithValue("@username", account.Username);
+            command.Parameters.AddWithValue("@passwordHash", account.PasswordHash);
+            command.Parameters.AddWithValue("@question", account.SecurityQuestion);
+            command.Parameters.AddWithValue("@answerHash", account.SecurityAnswerHash);
+            command.Parameters.AddWithValue("@balance", account.Balance);
+            command.ExecuteNonQuery();
+        }
 
-            // Write to a temp file first so a crash can't leave a half-written accounts.json.
-            string temp = filePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(accounts, options));
-            File.Move(temp, filePath, true);
+        public void UpdatePasswordHash(string username, string passwordHash)
+        {
+            using SqlConnection connection = Db.Open();
+            using SqlCommand command = new SqlCommand(
+                "UPDATE Accounts SET PasswordHash = @hash WHERE Username = @username", connection);
+            command.Parameters.AddWithValue("@hash", passwordHash);
+            command.Parameters.AddWithValue("@username", username);
+            command.ExecuteNonQuery();
+        }
+
+        public void UpdateBalance(string username, int balance)
+        {
+            using SqlConnection connection = Db.Open();
+            using SqlCommand command = new SqlCommand(
+                "UPDATE Accounts SET Balance = @balance WHERE Username = @username", connection);
+            command.Parameters.AddWithValue("@balance", balance);
+            command.Parameters.AddWithValue("@username", username);
+            command.ExecuteNonQuery();
+        }
+
+        // Employees and leave requests are removed too (ON DELETE CASCADE).
+        public bool Delete(string username)
+        {
+            using SqlConnection connection = Db.Open();
+            using SqlCommand command = new SqlCommand(
+                "DELETE FROM Accounts WHERE Username = @username", connection);
+            command.Parameters.AddWithValue("@username", username);
+            return command.ExecuteNonQuery() > 0;
         }
     }
 }

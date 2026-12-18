@@ -18,6 +18,7 @@ namespace LeaveTrackerUI
             LeaveRequest? existing = null, int employeeId = 0)
         {
             InitializeComponent();
+            txtReason.MaxLength = 500;
             this.employees = employees;
             this.requests = requests;
             this.existing = existing;

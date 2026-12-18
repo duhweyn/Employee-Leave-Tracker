@@ -15,26 +15,6 @@ namespace LeaveTrackerBusinessLogic
     {
         private const int MinPasswordLength = 6;
         private readonly AccountStore store = new AccountStore();
-        private readonly LeaveStore leaveStore = new LeaveStore();
-
-        public AuthLogic()
-        {
-            SeedDefaultAccounts();
-        }
-
-        // First run only (no accounts.json yet): create the two original accounts.
-        // Checking the file, not the account count, means deleting every account
-        // does not bring the default accounts back.
-        private void SeedDefaultAccounts()
-        {
-            if (store.Exists) return;
-
-            List<Account> accounts = new List<Account>();
-
-            accounts.Add(MakeAccount("Dwayne", "1234", GetSecurityQuestions()[0], "blue"));
-            accounts.Add(MakeAccount("Nicole", "abcd", GetSecurityQuestions()[0], "blue"));
-            store.Save(accounts);
-        }
 
         private static Account MakeAccount(string username, string password, string question, string answer)
         {
@@ -128,15 +108,13 @@ namespace LeaveTrackerBusinessLogic
                 return false;
             }
 
-            List<Account> accounts = store.Load();
-            if (FindIndex(accounts, username) != -1)
+            if (FindIndex(store.Load(), username) != -1)
             {
                 message = "That username is already taken.";
                 return false;
             }
 
-            accounts.Add(MakeAccount(username, password, question, answer));
-            store.Save(accounts);
+            store.Add(MakeAccount(username, password, question, answer));
 
             message = "Account created.";
             return true;
@@ -163,28 +141,19 @@ namespace LeaveTrackerBusinessLogic
             if (ValidatePassword(newPassword) != null)
                 return ResetResult.WeakPassword;
 
-            accounts[index].PasswordHash = PasswordHasher.Hash(newPassword);
-            store.Save(accounts);
+            store.UpdatePasswordHash(accounts[index].Username, PasswordHasher.Hash(newPassword));
             return ResetResult.Success;
         }
 
         // ---- delete account ----
-        // Removes the account and its saved leave requests. Returns false if it no longer exists.
+        // Removes the account. The database deletes its employees and leave requests too (ON DELETE CASCADE).
         public bool DeleteAccount(string username)
         {
             List<Account> accounts = store.Load();
             int index = FindIndex(accounts, username);
             if (index == -1) return false;
 
-            string registeredName = accounts[index].Username;
-            accounts.RemoveAt(index);
-            store.Save(accounts);
-
-            // The account's saved leave requests go with it, so a new account
-            // created with the same username doesn't inherit them.
-            leaveStore.Delete(registeredName);
-            new EmployeeStore().Delete(registeredName);
-            return true;
+            return store.Delete(accounts[index].Username);
         }
     }
 }

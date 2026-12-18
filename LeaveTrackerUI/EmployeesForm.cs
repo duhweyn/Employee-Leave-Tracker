@@ -100,7 +100,6 @@ namespace LeaveTrackerUI
             using var dialog = new EmployeeDialog(employees, null);
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
-            dialog.Result.Id = (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             employees.Add(dialog.Result);
             SaveAndRefresh();
         }

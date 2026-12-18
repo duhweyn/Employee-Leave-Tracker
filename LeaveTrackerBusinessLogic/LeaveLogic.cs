@@ -33,7 +33,7 @@ namespace LeaveTrackerBusinessLogic
             }
 
             account.Balance -= days;
-            store.Save(accounts);
+            store.UpdateBalance(account.Username, account.Balance);
             message = "Approved. Remaining balance: " + account.Balance;
             return true;
         }
