@@ -98,12 +98,11 @@ namespace LeaveTrackerUI
         // Fills the designer labels (stat cards, away list, chart subtitle).
         private void UpdateSummary()
         {
-            int elapsed = 0;
-            for (DateTime d = month; d.Month == month.Month && d <= DateTime.Today; d = d.AddDays(1)) elapsed++;
+            int elapsed = DateTime.DaysInMonth(month.Year, month.Month);
 
             int possible = elapsed * employees.Count;
             lblTotalValue.Text = employees.Count.ToString();
-            lblAttendanceValue.Text = possible == 0 ? "—" : $"{100 * (1 - Count(true).Values.Sum() / possible):0.#}%";
+            lblAttendanceValue.Text = possible == 0 ? "—" : $"{100 * (1 - Count(false).Values.Sum() / possible):0.#}%";
 
             var away = employees.Where(x => LeaveOn(x.Id, DateTime.Today) != null).Select(x => x.Name).ToList();
             lblAway.Text = "Away today: " + (away.Count == 0 ? "No one" : string.Join(", ", away));
