@@ -21,13 +21,12 @@ namespace LeaveTrackerUI
             this.changed = changed;
 
             Text = employee.Name;
-            lblName.Text = employee.Name;
 
             // Keep the window inside the screen. The size is in 96-dpi design units,
             // so convert the screen height before comparing.
             float scale = DeviceDpi / 96f;
             int maxHeight = (int)((Screen.PrimaryScreen!.WorkingArea.Height - 60) / scale);
-            ClientSize = new Size(470, Math.Min(780, maxHeight));
+            ClientSize = new Size(800, Math.Min(520, maxHeight));
 
             RefreshAll();
         }
@@ -54,6 +53,7 @@ namespace LeaveTrackerUI
         private void RefreshAll()
         {
             lblMonth.Text = month.ToString("MMMM yyyy");
+            lblCalMonth.Text = lblMonth.Text;
             history.Items.Clear();
             foreach (LeaveRequest r in Mine.OrderByDescending(r => r.StartDate))
             {
@@ -63,8 +63,35 @@ namespace LeaveTrackerUI
                 })
                 { Tag = r });
             }
+            UpdateSummary();
             calendar.Invalidate();
-            summary.Invalidate();
+            legendPanel.Invalidate();
+        }
+
+        // Leave units per type for the shown month (used by the legend and the total).
+        private Dictionary<string, double> counts = new Dictionary<string, double>();
+
+        private void UpdateSummary()
+        {
+            counts = logic.GetLeaveTypes().ToDictionary(t => t, t => 0.0);
+            double total = 0;
+            int working = 0;
+
+            for (DateTime d = month; d.Month == month.Month; d = d.AddDays(1))
+            {
+                // weekdays from today to the end of the month
+                if (d >= DateTime.Today && d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday) working++;
+
+                if (LeaveOn(d) is LeaveRequest leave)
+                {
+                    double units = leave.LeaveType == "Half Day" ? 0.5 : 1;
+                    counts[leave.LeaveType] = counts.GetValueOrDefault(leave.LeaveType) + units;
+                    total += units;
+                }
+            }
+
+            lblTotalValue.Text = total.ToString();
+            lblWorkingValue.Text = working.ToString();
         }
 
         private void OpenLeave(LeaveRequest? existing)
@@ -101,22 +128,24 @@ namespace LeaveTrackerUI
             RefreshAll();
         }
 
+        // The calendar card holds the month title and arrows (designer controls); the day grid is painted below them.
         private void DrawCalendar(object? sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            float w = calendar.Width / 7f, h = calendar.Height / 7f;
+            const int headerHeight = 52, pad = 12;
+            float w = (calendar.Width - pad * 2) / 7f;
+            float h = (calendar.Height - headerHeight - pad) / 7f;
             string[] days = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
-            for (int i = 0; i < 7; i++) Center(g, days[i], new RectangleF(i * w, 0, w, h), Theme.Muted);
+            for (int i = 0; i < 7; i++) Center(g, days[i], new RectangleF(pad + i * w, headerHeight, w, h), Theme.Muted);
 
             // start on the Monday on or before the 1st
             DateTime day = month.AddDays(-(((int)month.DayOfWeek + 6) % 7));
-            float size = Math.Min(w, h) - 4;
-            using var dots = new HatchBrush(HatchStyle.Percent10, Color.Gainsboro, Color.White);
+            float size = Math.Min(w, h) - 6;
 
             for (int i = 0; i < 42; i++, day = day.AddDays(1))
             {
-                var cell = new RectangleF(i % 7 * w, (i / 7 + 1) * h, w, h);
+                var cell = new RectangleF(pad + i % 7 * w, headerHeight + (i / 7 + 1) * h, w, h);
                 var circle = new RectangleF(cell.X + (w - size) / 2, cell.Y + (h - size) / 2, size, size);
                 bool inMonth = day.Month == month.Month;
                 Color text = inMonth ? Theme.Text : Theme.DisabledText;
@@ -127,71 +156,36 @@ namespace LeaveTrackerUI
                     g.FillEllipse(fill, circle);
                     text = Color.White;
                 }
-                else if (inMonth && day < DateTime.Today)
+                else if (day == DateTime.Today)
                 {
-                    g.FillEllipse(dots, circle);
-                    text = Theme.Muted;
+                    using var soft = new SolidBrush(Theme.PrimarySoft);
+                    g.FillEllipse(soft, circle);
+                    text = Theme.Primary;
                 }
                 Center(g, day.Day.ToString(), cell, text);
-
-                if (day == DateTime.Today)
-                {
-                    using var today = new SolidBrush(Color.BlueViolet);
-                    g.FillEllipse(today, cell.X + w / 2 - 3, circle.Bottom - 7, 6, 6);
-                }
             }
         }
 
-        private void DrawSummary(object? sender, PaintEventArgs e)
+        // Leave types and their counts, two columns; the totals underneath are designer labels.
+        private void DrawLegend(object? sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            var counts = logic.GetLeaveTypes().ToDictionary(t => t, t => 0.0);
-            double total = 0;
-            int working = 0;
-
-            for (DateTime d = month; d.Month == month.Month; d = d.AddDays(1))
-            {
-                // weekdays from today to the end of the month
-                if (d >= DateTime.Today && d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday) working++;
-
-                if (LeaveOn(d) is LeaveRequest leave)
-                {
-                    double units = leave.LeaveType == "Half Day" ? 0.5 : 1;
-                    counts[leave.LeaveType] = counts.GetValueOrDefault(leave.LeaveType) + units;
-                    total += units;
-                }
-            }
-
+            g.SmoothingMode = SmoothingMode.AntiAlias;
             int i = 0;
             foreach (string type in logic.GetLeaveTypes())
             {
-                int x = 16 + i % 2 * 200, y = 10 + i / 2 * 26;
+                int x = 6 + i % 2 * 226, y = 2 + i / 2 * 24;
                 using var fill = new SolidBrush(RequestLeaveForm.TypeColor(type));
-                g.FillRectangle(fill, x, y + 3, 14, 14);
+                using (var path = Theme.RoundRect(new RectangleF(x, y + 3, 14, 14), 3))
+                    g.FillPath(fill, path);
                 TextRenderer.DrawText(g, type, Font, new Point(x + 22, y), Theme.Text);
-                TextRenderer.DrawText(g, counts[type].ToString(), Font, new Point(x + 140, y), Theme.Text);
+                TextRenderer.DrawText(g, counts.GetValueOrDefault(type).ToString(), Font, new Point(x + 140, y), Theme.Text);
                 i++;
             }
-
-            using var big = new Font("Segoe UI", 18F, FontStyle.Bold);
-            TextRenderer.DrawText(g, total.ToString(), big, new Point(16, 94), Color.BlueViolet);
-            TextRenderer.DrawText(g, "Total Leaves", Font, new Point(18, 134), Theme.Muted);
-            TextRenderer.DrawText(g, working.ToString(), big, new Point(216, 94), Color.BlueViolet);
-            TextRenderer.DrawText(g, "Working Days", Font, new Point(218, 134), Theme.Muted);
         }
 
         private void Center(Graphics g, string text, RectangleF area, Color color) =>
             TextRenderer.DrawText(g, text, Font, Rectangle.Round(area), color,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-
-        private void lblName_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void lblName_Click_1(object sender, EventArgs e)
-        {
-
-        }
     }
 }
