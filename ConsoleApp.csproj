@@ -7,14 +7,21 @@
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
+	<!-- This project sits in the solution's root folder, so by default it would also pick up the
+	     files of the other projects in the subfolders. Keep them out. -->
 	<ItemGroup>
 		<Compile Remove="LeaveTrackerBusinessLogic\**" />
 		<Compile Remove="LeaveTrackerData\**" />
 		<Compile Remove="LeaveTrackerUI\**" />
+		<EmbeddedResource Remove="LeaveTrackerBusinessLogic\**" />
+		<EmbeddedResource Remove="LeaveTrackerData\**" />
+		<EmbeddedResource Remove="LeaveTrackerUI\**" />
+		<None Remove="LeaveTrackerBusinessLogic\**" />
+		<None Remove="LeaveTrackerData\**" />
+		<None Remove="LeaveTrackerUI\**" />
 	</ItemGroup>
 	
 	<ItemGroup>
-		<ProjectReference Include="LeaveTrackerBusinessLogic\LeaveTrackerBusinessLogic.csproj" />
 		<ProjectReference Include="LeaveTrackerBusinessLogic\LeaveTrackerBusinessLogic.csproj" />
 	</ItemGroup>
 </Project>

@@ -16,23 +16,18 @@ namespace LeaveTrackerUI
         {
             InitializeComponent();
             currentName = name;
-
-            var employeesMenu = new ToolStripMenuItem("Employees");
-            employeesMenu.Click += (s, e) => OpenEmployees();
-            menuStrip1.Items.Insert(1, employeesMenu);
-
-            // the dashboard replaces the old personal leave list
-            dashboard = new DashboardPanel(OpenEmployees,
-                () => addToolStripMenuItem_Click(this, EventArgs.Empty), OpenDetails);
-            Controls.Add(dashboard);
-            dashboard.BringToFront();   // so it fills the space left by the header and menu
-            tlpContent.Visible = false;
-            editToolStripMenuItem.Visible = false;     // edit and delete are in employee details
-            deleteToolStripMenuItem.Visible = false;
             WindowState = FormWindowState.Maximized;
         }
 
-        private DashboardPanel? dashboard;
+        // ---------- dashboard / menu ----------
+        private void dashboard_EmployeesClicked(object? sender, EventArgs e) => OpenEmployees();
+
+        private void dashboard_AddLeaveClicked(object? sender, EventArgs e) =>
+            addToolStripMenuItem_Click(this, EventArgs.Empty);
+
+        private void dashboard_EmployeeOpened(object? sender, EmployeeEventArgs e) => OpenDetails(e.Employee);
+
+        private void employeesToolStripMenuItem_Click(object? sender, EventArgs e) => OpenEmployees();
 
         private void OpenEmployees()
         {
@@ -54,19 +49,7 @@ namespace LeaveTrackerUI
 
         private void MainForm_Load(object sender, EventArgs e)
         {
-            cboFilterType.Items.Add("All");
-            cboFilterType.Items.AddRange(logic.GetLeaveTypes());
-            cboFilterType.SelectedIndex = 0;
-
-            dtpFrom.Value = DateTime.Today.AddMonths(-1);
-            dtpTo.Value = DateTime.Today.AddMonths(1);
-
             lblUser.Text = "Signed in as " + currentName;
-
-            // clicking empty space deselects the current row
-            dgvRequests.MouseDown += dgvRequests_MouseDown;
-            pnlFilter.Click += BlankArea_Click;
-            pnlSummary.Click += BlankArea_Click;
 
             ShowTime();
             tmrClock.Start();
@@ -102,8 +85,6 @@ namespace LeaveTrackerUI
         // Refreshes the dashboard after any change
         private void ApplyFilter()
         {
-            if (dashboard == null) return;
-
             List<Employee> employees = new EmployeeStore().Load(currentName);
             var ids = employees.Select(x => x.Id).ToHashSet();
             dashboard.ShowData(employees, requests.Where(r => ids.Contains(r.EmployeeId)).ToList());
@@ -120,35 +101,7 @@ namespace LeaveTrackerUI
             ShowTime();
         }
 
-        // ---------- filter events ----------
-        private void cboFilterType_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ApplyFilter();
-        }
-
-        private void txtSearch_TextChanged(object sender, EventArgs e)
-        {
-            ApplyFilter();
-        }
-
-        private void chkDateRange_CheckedChanged(object sender, EventArgs e)
-        {
-            dtpFrom.Enabled = chkDateRange.Checked;
-            dtpTo.Enabled = chkDateRange.Checked;
-            ApplyFilter();
-        }
-
-        private void dtpFrom_ValueChanged(object sender, EventArgs e)
-        {
-            ApplyFilter();
-        }
-
-        private void dtpTo_ValueChanged(object sender, EventArgs e)
-        {
-            ApplyFilter();
-        }
-
-        // ---------- Add / Edit / Delete (shared by menu and buttons) ----------
+        // ---------- Add leave ----------
         private void addToolStripMenuItem_Click(object sender, EventArgs e)
         {
             List<Employee> employees = new EmployeeStore().Load(currentName);
@@ -166,50 +119,6 @@ namespace LeaveTrackerUI
             SetDirty(true);
             ApplyFilter();
             lblStatus.Text = "Leave added. Press Save to keep it.";
-        }
-
-        private void editToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            if (dgvRequests.CurrentRow?.DataBoundItem is not LeaveRequest selected)
-            {
-                MessageBox.Show("Select a leave request to edit.");
-                return;
-            }
-
-            using var form = new RequestLeaveForm(new EmployeeStore().Load(currentName), requests, selected);
-            if (form.ShowDialog(this) != DialogResult.OK) return;
-
-            SetDirty(true);
-            ApplyFilter();
-            lblStatus.Text = "Leave updated. Press Save to keep it.";
-        }
-
-        private void deleteToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            if (dgvRequests.CurrentRow == null)
-            {
-                MessageBox.Show("Select a leave request to delete.");
-                return;
-            }
-
-            LeaveRequest selected = (LeaveRequest)dgvRequests.CurrentRow.DataBoundItem;
-            DialogResult answer = MessageBox.Show(
-                $"Delete the {selected.LeaveType} leave starting {selected.StartDate:MMM dd, yyyy}?",
-                "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-
-            if (answer == DialogResult.Yes)
-            {
-                requests.Remove(selected);
-                SetDirty(true);
-                ApplyFilter();
-                lblStatus.Text = "Leave request deleted.";
-            }
-        }
-
-        // Double-clicking a row works like clicking Edit
-        private void dgvRequests_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0) editToolStripMenuItem_Click(sender, e);
         }
 
         // ---------- unsaved changes ----------
@@ -309,39 +218,6 @@ namespace LeaveTrackerUI
         {
             MessageBox.Show("Employee Leave Tracker\n\nStephen Dwayne M. Basterechia", "About",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        // ---------- deselect rows (Esc or click on empty space) ----------
-        private void ClearRowSelection()
-        {
-            dgvRequests.ClearSelection();
-            dgvRequests.CurrentCell = null;   // Edit/Delete use the current row, so clear it too
-        }
-
-        // Clicking the empty area of the grid (below the last row) deselects
-        private void dgvRequests_MouseDown(object? sender, MouseEventArgs e)
-        {
-            if (dgvRequests.HitTest(e.X, e.Y).Type == DataGridViewHitTestType.None)
-            {
-                ClearRowSelection();
-            }
-        }
-
-        // Clicking the blank parts of the filter and summary bars deselects too
-        private void BlankArea_Click(object? sender, EventArgs e)
-        {
-            ClearRowSelection();
-        }
-
-        // Escape deselects the current row
-        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
-        {
-            if (keyData == Keys.Escape && dgvRequests.CurrentCell != null)
-            {
-                ClearRowSelection();
-                return true;
-            }
-            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         // ---------- Help > Delete Account ----------

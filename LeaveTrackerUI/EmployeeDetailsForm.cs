@@ -1,11 +1,11 @@
-using System.Drawing.Drawing2D;
+﻿using System.Drawing.Drawing2D;
 using LeaveTrackerBusinessLogic;
 using LeaveTrackerData;
 
 namespace LeaveTrackerUI
 {
     // One employee: month calendar, leave counts and leave history.
-    public class EmployeeDetailsForm : Form
+    public partial class EmployeeDetailsForm : Form
     {
         private readonly Employee employee;
         private readonly List<LeaveRequest> requests;
@@ -13,44 +13,32 @@ namespace LeaveTrackerUI
         private readonly LeaveLogic logic = new LeaveLogic();
         private DateTime month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
-        private readonly Label lblMonth = new Label { Size = new Size(320, 32), TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 13F, FontStyle.Bold) };
-        private readonly Panel calendar = new Panel { Size = new Size(420, 300), BackColor = Color.White };
-        private readonly Panel summary = new Panel { Size = new Size(420, 170), BackColor = Color.White };
-        private readonly ListView history = new ListView { Size = new Size(420, 140), View = View.Details, FullRowSelect = true, MultiSelect = false, HideSelection = false };
-
         public EmployeeDetailsForm(Employee employee, List<LeaveRequest> requests, Action changed)
         {
+            InitializeComponent();
             this.employee = employee;
             this.requests = requests;
             this.changed = changed;
 
             Text = employee.Name;
-            ClientSize = new Size(470, Math.Min(780, Screen.PrimaryScreen!.WorkingArea.Height - 60));
-            StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Theme.Window;
-            Font = new Font("Segoe UI", 10F);
+            lblName.Text = employee.Name;
 
-            history.Columns.Add("Type", 90);
-            history.Columns.Add("Start", 110);
-            history.Columns.Add("End", 110);
-            history.Columns.Add("Days", 80);
+            // Keep the window inside the screen. The size is in 96-dpi design units,
+            // so convert the screen height before comparing.
+            float scale = DeviceDpi / 96f;
+            int maxHeight = (int)((Screen.PrimaryScreen!.WorkingArea.Height - 60) / scale);
+            ClientSize = new Size(470, Math.Min(780, maxHeight));
 
-            var name = new Label { Text = employee.Name, Size = new Size(230, 32), AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 12F, FontStyle.Bold) };
-            var layout = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(14) };
-            layout.Controls.AddRange(new Control[]
-            {
-                Row(MakeButton("←", 50, Close), name, MakeButton("Add Leave", 110, () => OpenLeave(null))),
-                Row(MakeButton("<", 40, () => ChangeMonth(-1)), lblMonth, MakeButton(">", 40, () => ChangeMonth(1))),
-                calendar, summary, history,
-                Row(MakeButton("Edit Leave", 110, EditSelected), MakeButton("Delete Leave", 110, DeleteSelected))
-            });
-            Controls.Add(layout);
-
-            calendar.Paint += DrawCalendar;
-            summary.Paint += DrawSummary;
-            history.DoubleClick += (s, e) => EditSelected();
             RefreshAll();
         }
+
+        private void btnBack_Click(object? sender, EventArgs e) => Close();
+        private void btnAddLeave_Click(object? sender, EventArgs e) => OpenLeave(null);
+        private void btnPrevMonth_Click(object? sender, EventArgs e) => ChangeMonth(-1);
+        private void btnNextMonth_Click(object? sender, EventArgs e) => ChangeMonth(1);
+        private void btnEdit_Click(object? sender, EventArgs e) => EditSelected();
+        private void btnDelete_Click(object? sender, EventArgs e) => DeleteSelected();
+        private void history_DoubleClick(object? sender, EventArgs e) => EditSelected();
 
         private void ChangeMonth(int months)
         {
@@ -72,7 +60,8 @@ namespace LeaveTrackerUI
                 history.Items.Add(new ListViewItem(new[]
                 {
                     r.LeaveType, r.StartDate.ToString("MMM dd, yyyy"), r.EndDate.ToString("MMM dd, yyyy"), r.Units.ToString()
-                }) { Tag = r });
+                })
+                { Tag = r });
             }
             calendar.Invalidate();
             summary.Invalidate();
@@ -195,18 +184,14 @@ namespace LeaveTrackerUI
             TextRenderer.DrawText(g, text, Font, Rectangle.Round(area), color,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
 
-        private static Button MakeButton(string text, int width, Action onClick)
+        private void lblName_Click(object sender, EventArgs e)
         {
-            var button = new Button { Text = text, Size = new Size(width, 32), FlatStyle = FlatStyle.Flat, BackColor = Theme.PrimarySoft, ForeColor = Theme.Primary };
-            button.Click += (s, e) => onClick();
-            return button;
+
         }
 
-        private static FlowLayoutPanel Row(params Control[] controls)
+        private void lblName_Click_1(object sender, EventArgs e)
         {
-            var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
-            row.Controls.AddRange(controls);
-            return row;
+
         }
     }
 }

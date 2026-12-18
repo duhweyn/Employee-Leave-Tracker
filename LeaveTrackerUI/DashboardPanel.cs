@@ -1,11 +1,11 @@
-using System.Drawing.Drawing2D;
+﻿using System.Drawing.Drawing2D;
 using LeaveTrackerBusinessLogic;
 using LeaveTrackerData;
 
 namespace LeaveTrackerUI
 {
     // Team dashboard: month table, attendance cards and leave statistics chart.
-    public class DashboardPanel : TableLayoutPanel
+    public partial class DashboardPanel : UserControl
     {
         private readonly string[] types = new LeaveLogic().GetLeaveTypes();
         private List<Employee> employees = new List<Employee>();
@@ -13,66 +13,35 @@ namespace LeaveTrackerUI
         private DateTime month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         private bool bars = false;
 
-        private readonly Label lblMonth = new Label { Size = new Size(190, 32), TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 13F, FontStyle.Bold) };
-        private readonly DataGridView grid = new DataGridView
+        public DashboardPanel()
         {
-            Dock = DockStyle.Fill, ReadOnly = true, RowHeadersVisible = false,
-            AllowUserToAddRows = false, AllowUserToResizeRows = false, AllowUserToResizeColumns = false,
-            BackgroundColor = Color.White, BorderStyle = BorderStyle.None, GridColor = Theme.GridLine,
-            EnableHeadersVisualStyles = false, ColumnHeadersHeight = 46,
-            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
-        };
-        private readonly Panel legend = new Panel { Dock = DockStyle.Fill };
-        private readonly Panel cards = new Panel { Dock = DockStyle.Fill };
-        private readonly Panel chart = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+            InitializeComponent();
+        }
 
-        public DashboardPanel(Action openEmployees, Action addLeave, Action<Employee> openDetails)
+        // Raised by the buttons and the employee column. Hook them up in MainForm's designer.
+        public event EventHandler? EmployeesClicked;
+        public event EventHandler? AddLeaveClicked;
+        public event EventHandler<EmployeeEventArgs>? EmployeeOpened;
+
+        private void btnPrev_Click(object? sender, EventArgs e) => ChangeMonth(-1);
+        private void btnNext_Click(object? sender, EventArgs e) => ChangeMonth(1);
+        private void btnEmployees_Click(object? sender, EventArgs e) => EmployeesClicked?.Invoke(this, EventArgs.Empty);
+        private void btnAddLeave_Click(object? sender, EventArgs e) => AddLeaveClicked?.Invoke(this, EventArgs.Empty);
+
+        private void btnToggle_Click(object? sender, EventArgs e)
         {
-            Dock = DockStyle.Fill;
-            Padding = new Padding(16, 8, 16, 8);
-            BackColor = Theme.Window;
-            Font = new Font("Segoe UI", 9.5F);
-            ColumnCount = 2;
-            RowCount = 4;
-            ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 380));
-            ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
-            RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
-            RowStyles.Add(new RowStyle(SizeType.Absolute, 210));
+            bars = !bars;
+            chart.Invalidate();
+        }
 
-            var bar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-            bar.Controls.AddRange(new Control[]
-            {
-                MakeButton("<", 40, () => ChangeMonth(-1)), lblMonth, MakeButton(">", 40, () => ChangeMonth(1)),
-                MakeButton("Employees", 110, openEmployees), MakeButton("Add Leave", 110, addLeave)
-            });
+        private void chart_Resize(object? sender, EventArgs e) => chart.Invalidate();
 
-            var toggle = MakeButton("Donut / Bar", 100, () => { bars = !bars; chart.Invalidate(); });
-            toggle.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            toggle.Location = new Point(chart.Width - 108, 8);
-            chart.Controls.Add(toggle);
+        private void grid_SelectionChanged(object? sender, EventArgs e) => grid.ClearSelection();
 
-            Controls.Add(bar, 0, 0);
-            SetColumnSpan(bar, 2);
-            Controls.Add(grid, 0, 1);
-            SetColumnSpan(grid, 2);
-            Controls.Add(legend, 0, 2);
-            SetColumnSpan(legend, 2);
-            Controls.Add(cards, 0, 3);
-            Controls.Add(chart, 1, 3);
-
-            legend.Paint += DrawLegend;
-            cards.Paint += DrawCards;
-            chart.Paint += DrawChart;
-            chart.Resize += (s, e) => chart.Invalidate();
-            grid.CellPainting += PaintCell;
-            grid.SelectionChanged += (s, e) => grid.ClearSelection();
-            grid.CellClick += (s, e) =>
-            {
-                if (e.RowIndex >= 0 && e.ColumnIndex == 0 && grid.Rows[e.RowIndex].Tag is Employee employee)
-                    openDetails(employee);
-            };
+        private void grid_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex == 0 && grid.Rows[e.RowIndex].Tag is Employee employee)
+                EmployeeOpened?.Invoke(this, new EmployeeEventArgs(employee));
         }
 
         public void ShowData(List<Employee> employees, List<LeaveRequest> requests)
@@ -246,12 +215,15 @@ namespace LeaveTrackerUI
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             }
         }
+    }
 
-        private static Button MakeButton(string text, int width, Action onClick)
+    public class EmployeeEventArgs : EventArgs
+    {
+        public Employee Employee { get; }
+
+        public EmployeeEventArgs(Employee employee)
         {
-            var button = new Button { Text = text, Size = new Size(width, 32), FlatStyle = FlatStyle.Flat, BackColor = Theme.PrimarySoft, ForeColor = Theme.Primary };
-            button.Click += (s, e) => onClick();
-            return button;
+            Employee = employee;
         }
     }
 }
