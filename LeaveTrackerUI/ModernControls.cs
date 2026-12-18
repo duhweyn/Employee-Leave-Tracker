@@ -76,11 +76,22 @@ namespace LeaveTrackerUI
         Danger
     }
 
+    // Small vector icon drawn next to (or instead of) the button text.
+    public enum ButtonGlyph
+    {
+        None,
+        Plus,
+        People,
+        ChevronLeft,
+        ChevronRight
+    }
+
     public class ModernButton : Button
     {
         private bool hover;
         private bool pressed;
         private ButtonKind kind = ButtonKind.Primary;
+        private ButtonGlyph glyph = ButtonGlyph.None;
 
         public ModernButton()
         {
@@ -98,6 +109,14 @@ namespace LeaveTrackerUI
         {
             get => kind;
             set { kind = value; Invalidate(); }
+        }
+
+        // Icon shown before the text (or centered when the button has no text).
+        [DefaultValue(ButtonGlyph.None)]
+        public ButtonGlyph Glyph
+        {
+            get => glyph;
+            set { glyph = value; Invalidate(); }
         }
 
         protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
@@ -150,9 +169,147 @@ namespace LeaveTrackerUI
             g.FillPath(brush, path);
             g.DrawPath(pen, path);
 
-            TextRenderer.DrawText(g, Text, Font, ClientRectangle, fore,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
-                TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            const int glyphSize = 14;
+            const int gap = 6;
+            bool hasText = !string.IsNullOrEmpty(Text);
+            bool hasGlyph = glyph != ButtonGlyph.None;
+
+            if (!hasGlyph)
+            {
+                TextRenderer.DrawText(g, Text, Font, ClientRectangle, fore,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                    TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                return;
+            }
+
+            Size textSize = hasText
+                ? TextRenderer.MeasureText(g, Text, Font, new Size(int.MaxValue, int.MaxValue),
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding)
+                : Size.Empty;
+            int groupWidth = glyphSize + (hasText ? gap + textSize.Width : 0);
+            int x = Math.Max(4, (Width - groupWidth) / 2);
+
+            DrawGlyph(g, new Rectangle(x, (Height - glyphSize) / 2, glyphSize, glyphSize), fore);
+
+            if (hasText)
+            {
+                Rectangle textRect = new Rectangle(x + glyphSize + gap, 0, Math.Max(1, Width - x - glyphSize - gap - 4), Height);
+                TextRenderer.DrawText(g, Text, Font, textRect, fore,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                    TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+            }
+        }
+
+        private void DrawGlyph(Graphics g, Rectangle r, Color color)
+        {
+            using Pen pen = new Pen(color, 1.8f);
+            pen.StartCap = LineCap.Round;
+            pen.EndCap = LineCap.Round;
+            pen.LineJoin = LineJoin.Round;
+            float cx = r.X + r.Width / 2f;
+            float cy = r.Y + r.Height / 2f;
+
+            switch (glyph)
+            {
+                case ButtonGlyph.Plus:
+                    g.DrawLine(pen, cx - 5, cy, cx + 5, cy);
+                    g.DrawLine(pen, cx, cy - 5, cx, cy + 5);
+                    break;
+
+                case ButtonGlyph.ChevronLeft:
+                    g.DrawLines(pen, new[] { new PointF(cx + 2.5f, cy - 5), new PointF(cx - 2.5f, cy), new PointF(cx + 2.5f, cy + 5) });
+                    break;
+
+                case ButtonGlyph.ChevronRight:
+                    g.DrawLines(pen, new[] { new PointF(cx - 2.5f, cy - 5), new PointF(cx + 2.5f, cy), new PointF(cx - 2.5f, cy + 5) });
+                    break;
+
+                case ButtonGlyph.People:
+                    // front person
+                    g.DrawEllipse(pen, cx - 5.5f, cy - 6.5f, 5.5f, 5.5f);
+                    g.DrawArc(pen, cx - 8f, cy + 0.5f, 10f, 9f, 180, 180);
+                    // back person
+                    g.DrawEllipse(pen, cx + 1f, cy - 5.5f, 4.5f, 4.5f);
+                    g.DrawArc(pen, cx + 1f, cy + 0.5f, 7f, 8f, 235, 125);
+                    break;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Two-option pill toggle (e.g. "Donut | Bar"). Texts and the selected
+    // side are properties, so it can be configured in the designer.
+    // ------------------------------------------------------------------
+    public class SegmentedControl : Control
+    {
+        private string leftText = "Left";
+        private string rightText = "Right";
+        private int selectedIndex;
+
+        public SegmentedControl()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            Cursor = Cursors.Hand;
+            Font = new Font("Segoe UI", 9F);
+            Size = new Size(110, 30);
+        }
+
+        public event EventHandler? SelectedIndexChanged;
+
+        [DefaultValue("Left")]
+        public string LeftText { get => leftText; set { leftText = value; Invalidate(); } }
+
+        [DefaultValue("Right")]
+        public string RightText { get => rightText; set { rightText = value; Invalidate(); } }
+
+        [DefaultValue(0)]
+        public int SelectedIndex
+        {
+            get => selectedIndex;
+            set
+            {
+                int v = value == 1 ? 1 : 0;
+                if (v == selectedIndex) return;
+                selectedIndex = v;
+                Invalidate();
+                SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            SelectedIndex = e.X < Width / 2 ? 0 : 1;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Parent?.BackColor ?? BackColor);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
+            using (GraphicsPath box = Theme.RoundRect(r, 8))
+            using (SolidBrush white = new SolidBrush(Color.White))
+            using (Pen border = new Pen(Theme.Border))
+            {
+                g.FillPath(white, box);
+                g.DrawPath(border, box);
+            }
+
+            float half = r.Width / 2f;
+            RectangleF sel = new RectangleF(r.X + 2 + (selectedIndex == 1 ? half : 0), r.Y + 2, half - 2, r.Height - 4);
+            using (GraphicsPath selPath = Theme.RoundRect(sel, 6))
+            using (SolidBrush soft = new SolidBrush(Theme.PrimarySoft))
+                g.FillPath(soft, selPath);
+
+            TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                                    TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
+            TextRenderer.DrawText(g, leftText, Font, new Rectangle(0, 0, Width / 2, Height),
+                selectedIndex == 0 ? Theme.Primary : Theme.Muted, flags);
+            TextRenderer.DrawText(g, rightText, Font, new Rectangle(Width / 2, 0, Width - Width / 2, Height),
+                selectedIndex == 1 ? Theme.Primary : Theme.Muted, flags);
         }
     }
 

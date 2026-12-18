@@ -28,9 +28,9 @@ namespace LeaveTrackerUI
         private void btnEmployees_Click(object? sender, EventArgs e) => EmployeesClicked?.Invoke(this, EventArgs.Empty);
         private void btnAddLeave_Click(object? sender, EventArgs e) => AddLeaveClicked?.Invoke(this, EventArgs.Empty);
 
-        private void btnToggle_Click(object? sender, EventArgs e)
+        private void segToggle_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            bars = !bars;
+            bars = segToggle.SelectedIndex == 1;
             chart.Invalidate();
         }
 
@@ -61,7 +61,11 @@ namespace LeaveTrackerUI
         {
             lblMonth.Text = month.ToString("MMMM yyyy");
             grid.Columns.Clear();
-            grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Employees", Width = 170, Frozen = true, SortMode = DataGridViewColumnSortMode.NotSortable });
+            var nameColumn = new DataGridViewTextBoxColumn { HeaderText = "Employees", Width = 170, Frozen = true, SortMode = DataGridViewColumnSortMode.NotSortable };
+            nameColumn.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            nameColumn.HeaderCell.Style.Padding = new Padding(12, 0, 0, 0);
+            nameColumn.DefaultCellStyle.Padding = new Padding(12, 0, 0, 0);
+            grid.Columns.Add(nameColumn);
 
             for (DateTime d = month; d.Month == month.Month; d = d.AddDays(1))
             {
@@ -69,7 +73,7 @@ namespace LeaveTrackerUI
                 column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 if (d == DateTime.Today)
                 {
-                    column.HeaderCell.Style.BackColor = Color.BlueViolet;
+                    column.HeaderCell.Style.BackColor = Theme.Primary;
                     column.HeaderCell.Style.ForeColor = Color.White;
                 }
                 grid.Columns.Add(column);
@@ -87,8 +91,24 @@ namespace LeaveTrackerUI
                 try { grid.FirstDisplayedScrollingColumnIndex = DateTime.Today.Day - 1; }
                 catch (InvalidOperationException) { }   // window not laid out yet
 
-            cards.Invalidate();
+            UpdateSummary();
             chart.Invalidate();
+        }
+
+        // Fills the designer labels (stat cards, away list, chart subtitle).
+        private void UpdateSummary()
+        {
+            int elapsed = 0;
+            for (DateTime d = month; d.Month == month.Month && d <= DateTime.Today; d = d.AddDays(1)) elapsed++;
+
+            int possible = elapsed * employees.Count;
+            lblTotalValue.Text = employees.Count.ToString();
+            lblAttendanceValue.Text = possible == 0 ? "—" : $"{100 * (1 - Count(true).Values.Sum() / possible):0.#}%";
+
+            var away = employees.Where(x => LeaveOn(x.Id, DateTime.Today) != null).Select(x => x.Name).ToList();
+            lblAway.Text = "Away today: " + (away.Count == 0 ? "No one" : string.Join(", ", away));
+
+            lblChartSubtitle.Text = $"Leave days · {month:MMMM yyyy}: {Count(false).Values.Sum()} total";
         }
 
         private LeaveRequest? LeaveOn(int employeeId, DateTime day) => requests.FirstOrDefault(r =>
@@ -101,19 +121,26 @@ namespace LeaveTrackerUI
 
             Rectangle cell = e.CellBounds;
             bool weekend = day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
-            using (Brush back = day < DateTime.Today
-                ? new HatchBrush(HatchStyle.Percent10, Color.Silver, Color.White)
-                : new SolidBrush(day == DateTime.Today || weekend ? Theme.PrimarySoft : Color.White))
+            Color backColor = day == DateTime.Today || weekend ? Theme.PrimarySoft
+                : day < DateTime.Today ? Theme.HeaderBack
+                : Color.White;
+            using (var back = new SolidBrush(backColor))
                 e.Graphics.FillRectangle(back, cell);
 
             if (LeaveOn(employee.Id, day) is LeaveRequest leave)
             {
-                var chip = new Rectangle(cell.X + 3, cell.Y + 6, cell.Width - 7, cell.Height - 13);
-                using var fill = new SolidBrush(RequestLeaveForm.TypeColor(leave.LeaveType));
-                e.Graphics.FillRectangle(fill, chip);
+                var chip = new Rectangle(cell.X + 3, cell.Y + 7, cell.Width - 7, cell.Height - 15);
+                var oldMode = e.Graphics.SmoothingMode;
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var path = Theme.RoundRect(chip, 5))
+                using (var fill = new SolidBrush(RequestLeaveForm.TypeColor(leave.LeaveType)))
+                    e.Graphics.FillPath(fill, path);
+                e.Graphics.SmoothingMode = oldMode;
+
                 string text = leave.LeaveType switch { "Vacation" => "Vac", "Sick" => "Sick", "Unpaid" => "Unp", "Half Day" => "Half", _ => "Oth" };
-                TextRenderer.DrawText(e.Graphics, text, Font, chip, Color.White,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                using var chipFont = new Font("Segoe UI Semibold", 8.5F);
+                TextRenderer.DrawText(e.Graphics, text, chipFont, chip, Color.White,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
             e.Paint(cell, DataGridViewPaintParts.Border);
             e.Handled = true;
@@ -135,39 +162,19 @@ namespace LeaveTrackerUI
 
         private void DrawLegend(object? sender, PaintEventArgs e)
         {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             int x = 0;
             foreach (string type in types)
             {
                 using var fill = new SolidBrush(RequestLeaveForm.TypeColor(type));
-                e.Graphics.FillRectangle(fill, x, 7, 13, 13);
-                TextRenderer.DrawText(e.Graphics, type, Font, new Point(x + 18, 4), Theme.Muted);
+                using (var path = Theme.RoundRect(new RectangleF(x, 7, 13, 13), 3))
+                    e.Graphics.FillPath(fill, path);
+                TextRenderer.DrawText(e.Graphics, type, Font, new Point(x + 18, 4), Theme.Text);
                 x += 110;
             }
         }
 
-        private void DrawCards(object? sender, PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            int elapsed = 0;
-            for (DateTime d = month; d.Month == month.Month && d <= DateTime.Today; d = d.AddDays(1)) elapsed++;
-
-            int possible = elapsed * employees.Count;
-            string attendance = possible == 0 ? "—" : $"{100 * (1 - Count(true).Values.Sum() / possible):0.#}%";
-            var away = employees.Where(x => LeaveOn(x.Id, DateTime.Today) != null).Select(x => x.Name).ToList();
-
-            g.FillRectangle(Brushes.White, 0, 0, 180, 120);
-            g.FillRectangle(Brushes.White, 190, 0, 180, 120);
-            using var big = new Font("Segoe UI", 22F, FontStyle.Bold);
-            TextRenderer.DrawText(g, employees.Count.ToString(), big, new Point(14, 24), Theme.Text);
-            TextRenderer.DrawText(g, "Total Employees", Font, new Point(16, 80), Theme.Muted);
-            TextRenderer.DrawText(g, attendance, big, new Point(204, 24), Theme.Text);
-            TextRenderer.DrawText(g, "Monthly Attendance", Font, new Point(206, 80), Theme.Muted);
-
-            string names = away.Count == 0 ? "No one" : string.Join(", ", away);
-            TextRenderer.DrawText(g, "Away today: " + names, Font, new Rectangle(0, 130, 370, 70), Theme.Text,
-                TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis);
-        }
-
+        // Title, subtitle and the Donut/Bar toggle are designer controls; only the graphic is painted here.
         private void DrawChart(object? sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -175,43 +182,49 @@ namespace LeaveTrackerUI
             var used = Count(false).Where(p => p.Value > 0).ToList();
             double total = used.Sum(p => p.Value);
 
-            using var title = new Font("Segoe UI", 12F, FontStyle.Bold);
-            TextRenderer.DrawText(g, "Leave Statistics", title, new Point(12, 8), Theme.Text);
-            TextRenderer.DrawText(g, $"Leave days · {month:MMMM yyyy}: {total} total", Font, new Point(12, 32), Theme.Muted);
+            const int top = 68;
+            const int left = 20;
 
             if (total == 0)
             {
-                TextRenderer.DrawText(g, "No leaves this month.", Font, new Point(12, 100), Theme.Muted);
+                TextRenderer.DrawText(g, "No leaves this month.", Font, new Point(left, top + 8), Theme.Muted);
                 return;
             }
 
+            int size = Math.Max(40, Math.Min(chart.Height - top - 12, 140));
             float angle = -90;
             int i = 0;
             double max = used.Max(p => p.Value);
+            int legendX = left + Math.Max(size, used.Count * 40) + 30;
+
             foreach (var pair in used)
             {
                 using var fill = new SolidBrush(RequestLeaveForm.TypeColor(pair.Key));
                 if (bars)
                 {
-                    float height = (float)(pair.Value / max) * 120;
-                    g.FillRectangle(fill, 20 + i * 36, 185 - height, 26, height);
+                    float height = (float)(pair.Value / max) * (size - 10);
+                    g.FillRectangle(fill, left + i * 40, top + size - height, 30, height);
                 }
                 else
                 {
                     float sweep = (float)(pair.Value / total) * 360;
-                    g.FillPie(fill, 20, 62, 135, 135, angle, sweep);
+                    g.FillPie(fill, left, top, size, size, angle, sweep);
                     angle += sweep;
                 }
-                int y = 66 + i * 24;
-                g.FillEllipse(fill, 220, y + 4, 11, 11);
-                TextRenderer.DrawText(g, $"{pair.Key}: {pair.Value}", Font, new Point(238, y), Theme.Text);
+                int y = top + i * 24;
+                g.FillEllipse(fill, legendX, y + 4, 11, 11);
+                TextRenderer.DrawText(g, $"{pair.Key}: {pair.Value}", Font, new Point(legendX + 18, y), Theme.Text);
                 i++;
             }
 
             if (!bars)
             {
-                g.FillEllipse(Brushes.White, 45, 87, 85, 85);   // donut hole
-                TextRenderer.DrawText(g, $"{total}\ndays", title, new Rectangle(45, 87, 85, 85), Theme.Text,
+                int hole = (int)(size * 0.62);
+                var holeRect = new Rectangle(left + (size - hole) / 2, top + (size - hole) / 2, hole, hole);
+                using (var holeBrush = new SolidBrush(chart.BackColor))
+                    g.FillEllipse(holeBrush, holeRect);
+                using var center = new Font("Segoe UI", 10F, FontStyle.Bold);
+                TextRenderer.DrawText(g, $"{total}\ndays", center, holeRect, Theme.Text,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             }
         }
