@@ -212,7 +212,12 @@ namespace LeaveTrackerUI
             }
         }
 
-        
+        // File > Save (Ctrl+S): saves this account's leave requests to the database.
+        private void saveToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SaveFile();
+        }
+
         private void ImportBackup(LeaveTrackerBackup backup)
         {
             // The database hands out new employee IDs, so remember the old ones to re-link the leaves.
