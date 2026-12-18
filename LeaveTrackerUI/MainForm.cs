@@ -141,54 +141,132 @@ namespace LeaveTrackerUI
             if (!ConfirmDiscardOrSave()) e.Cancel = true;
         }
 
-        // ---------- File menu ----------
-        // Starts with an empty list. Press Save to make it replace the account's saved requests.
+        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions { WriteIndented = true };
+
+        // File > New: wipes all employees (their leaves go with them via ON DELETE CASCADE).
         private void newToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (!ConfirmDiscardOrSave()) return;
+            // Cancel is the default button so Enter can't delete anything by accident
+            DialogResult answer = MessageBox.Show(
+                "This permanently deletes all employees and their leave requests.\n\n" +
+                "Yes: export a JSON backup first, then delete\n" +
+                "No: delete without a backup\n" +
+                "Cancel: keep everything",
+                "New", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button3);
 
-            bool hadData = requests.Count > 0;
+            if (answer == DialogResult.Cancel) return;
+            if (answer == DialogResult.Yes && !ExportData()) return;   // export cancelled or failed: don't delete
+
+            try
+            {
+                new EmployeeStore().Save(currentName, new List<Employee>());   // empty list deletes every employee
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not delete the data.\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             requests.Clear();
-            SetDirty(hadData);
+            SetDirty(false);   // nothing is left to save
             ApplyFilter();
-            lblStatus.Text = "New list started.";
+            lblStatus.Text = "All employee data deleted.";
         }
 
-        // Import: reads leave requests from any JSON file into this account.
-        // They are only kept once the user saves.
+        // File > Import: replaces the current data with the contents of a JSON file.
         private void openToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (!ConfirmDiscardOrSave()) return;
-
             using OpenFileDialog dialog = new OpenFileDialog();
             dialog.Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*";
             if (dialog.ShowDialog() != DialogResult.OK) return;
 
+            if (MessageBox.Show("Importing replaces your current employees and leave requests. Continue?",
+                    "Import", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+
             try
             {
-                string json = File.ReadAllText(dialog.FileName);
-                List<LeaveRequest>? loaded = JsonSerializer.Deserialize<List<LeaveRequest>>(json);
+                using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(dialog.FileName));
 
-                requests.Clear();
-                if (loaded != null)
+                if (doc.RootElement.ValueKind == JsonValueKind.Array)
                 {
-                    foreach (LeaveRequest r in loaded) requests.Add(r);
+                    // Old format: a plain list of leave requests. Employees stay as they are.
+                    requests.Clear();
+                    requests.AddRange(doc.RootElement.Deserialize<List<LeaveRequest>>() ?? new List<LeaveRequest>());
+                    SetDirty(true);
+                    lblStatus.Text = "Imported " + requests.Count + " request(s). Save to keep them.";
                 }
-
-                SetDirty(true);
+                else
+                {
+                    LeaveTrackerBackup backup = doc.RootElement.Deserialize<LeaveTrackerBackup>() ?? new LeaveTrackerBackup();
+                    ImportBackup(backup);
+                    lblStatus.Text = $"Imported {backup.Employees.Count} employee(s) and {requests.Count} leave request(s).";
+                }
                 ApplyFilter();
-                lblStatus.Text = "Imported " + requests.Count + " request(s). Save to keep them.";
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Could not open the file.\n" + ex.Message, "Error",
+                MessageBox.Show("Could not import the file.\n" + ex.Message, "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private void saveToolStripMenuItem_Click(object sender, EventArgs e)
+        
+        private void ImportBackup(LeaveTrackerBackup backup)
         {
-            SaveFile();
+            // The database hands out new employee IDs, so remember the old ones to re-link the leaves.
+            List<int> oldIds = backup.Employees.Select(x => x.Id).ToList();
+            foreach (Employee employee in backup.Employees) employee.Id = 0;   // 0 = insert as new
+
+            new EmployeeStore().Save(currentName, backup.Employees);   // deletes the old employees, inserts these
+
+            Dictionary<int, int> idMap = new Dictionary<int, int>();
+            for (int i = 0; i < backup.Employees.Count; i++)
+                idMap[oldIds[i]] = backup.Employees[i].Id;   // Save filled in the new IDs
+
+            requests.Clear();
+            foreach (LeaveRequest r in backup.Requests.Where(r => idMap.ContainsKey(r.EmployeeId)))
+            {
+                r.EmployeeId = idMap[r.EmployeeId];
+                requests.Add(r);
+            }
+
+            logic.SaveRequests(currentName, requests);   // employees are already in the database, so save the leaves too
+            SetDirty(false);
+        }
+
+        // Help menu > Export Data
+        private void exportToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ExportData();
+        }
+
+        // Writes employees and leave requests to a JSON file. Returns false if cancelled or failed.
+        private bool ExportData()
+        {
+            using SaveFileDialog dialog = new SaveFileDialog();
+            dialog.Filter = "JSON files (*.json)|*.json";
+            dialog.FileName = $"leave-tracker-{currentName}-{DateTime.Today:yyyyMMdd}.json";
+            if (dialog.ShowDialog(this) != DialogResult.OK) return false;
+
+            try
+            {
+                LeaveTrackerBackup backup = new LeaveTrackerBackup
+                {
+                    Employees = new EmployeeStore().Load(currentName),
+                    Requests = requests   // includes unsaved changes
+                };
+                File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(backup, JsonOptions));
+                lblStatus.Text = "Exported to " + dialog.FileName;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not export the data.\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
         }
 
         // Saves to this account's own file (no file dialog needed).
