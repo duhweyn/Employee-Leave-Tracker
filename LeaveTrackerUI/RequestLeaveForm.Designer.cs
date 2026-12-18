@@ -17,6 +17,7 @@ namespace LeaveTrackerUI
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RequestLeaveForm));
             pnlEmployeeLabel = new FlowLayoutPanel();
             lblEmployee = new Label();
             lblEmployeeStar = new Label();
@@ -56,7 +57,7 @@ namespace LeaveTrackerUI
             pnlEmployeeLabel.Location = new Point(24, 22);
             pnlEmployeeLabel.Margin = new Padding(0);
             pnlEmployeeLabel.Name = "pnlEmployeeLabel";
-            pnlEmployeeLabel.Size = new Size(80, 16);
+            pnlEmployeeLabel.Size = new Size(80, 15);
             pnlEmployeeLabel.TabIndex = 0;
             pnlEmployeeLabel.WrapContents = false;
             // 
@@ -65,9 +66,10 @@ namespace LeaveTrackerUI
             lblEmployee.AutoSize = true;
             lblEmployee.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblEmployee.ForeColor = Color.FromArgb(107, 114, 128);
+            lblEmployee.Location = new Point(0, 0);
             lblEmployee.Margin = new Padding(0);
             lblEmployee.Name = "lblEmployee";
-            lblEmployee.Size = new Size(64, 15);
+            lblEmployee.Size = new Size(65, 15);
             lblEmployee.TabIndex = 0;
             lblEmployee.Text = "EMPLOYEE";
             // 
@@ -76,9 +78,10 @@ namespace LeaveTrackerUI
             lblEmployeeStar.AutoSize = true;
             lblEmployeeStar.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblEmployeeStar.ForeColor = Color.FromArgb(220, 38, 38);
+            lblEmployeeStar.Location = new Point(68, 0);
             lblEmployeeStar.Margin = new Padding(3, 0, 0, 0);
             lblEmployeeStar.Name = "lblEmployeeStar";
-            lblEmployeeStar.Size = new Size(13, 15);
+            lblEmployeeStar.Size = new Size(12, 15);
             lblEmployeeStar.TabIndex = 1;
             lblEmployeeStar.Text = "*";
             // 
@@ -112,7 +115,7 @@ namespace LeaveTrackerUI
             lblSearchHint.ForeColor = Color.FromArgb(107, 114, 128);
             lblSearchHint.Location = new Point(76, 84);
             lblSearchHint.Name = "lblSearchHint";
-            lblSearchHint.Size = new Size(120, 15);
+            lblSearchHint.Size = new Size(124, 15);
             lblSearchHint.TabIndex = 3;
             lblSearchHint.Text = "Type a name to search";
             // 
@@ -125,7 +128,7 @@ namespace LeaveTrackerUI
             pnlTypeLabel.Location = new Point(24, 112);
             pnlTypeLabel.Margin = new Padding(0);
             pnlTypeLabel.Name = "pnlTypeLabel";
-            pnlTypeLabel.Size = new Size(90, 16);
+            pnlTypeLabel.Size = new Size(85, 15);
             pnlTypeLabel.TabIndex = 4;
             pnlTypeLabel.WrapContents = false;
             // 
@@ -134,9 +137,10 @@ namespace LeaveTrackerUI
             lblType.AutoSize = true;
             lblType.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblType.ForeColor = Color.FromArgb(107, 114, 128);
+            lblType.Location = new Point(0, 0);
             lblType.Margin = new Padding(0);
             lblType.Name = "lblType";
-            lblType.Size = new Size(74, 15);
+            lblType.Size = new Size(70, 15);
             lblType.TabIndex = 0;
             lblType.Text = "LEAVE TYPE";
             // 
@@ -145,9 +149,10 @@ namespace LeaveTrackerUI
             lblTypeStar.AutoSize = true;
             lblTypeStar.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblTypeStar.ForeColor = Color.FromArgb(220, 38, 38);
+            lblTypeStar.Location = new Point(73, 0);
             lblTypeStar.Margin = new Padding(3, 0, 0, 0);
             lblTypeStar.Name = "lblTypeStar";
-            lblTypeStar.Size = new Size(13, 15);
+            lblTypeStar.Size = new Size(12, 15);
             lblTypeStar.TabIndex = 1;
             lblTypeStar.Text = "*";
             // 
@@ -174,7 +179,7 @@ namespace LeaveTrackerUI
             pnlStartLabel.Location = new Point(24, 186);
             pnlStartLabel.Margin = new Padding(0);
             pnlStartLabel.Name = "pnlStartLabel";
-            pnlStartLabel.Size = new Size(90, 16);
+            pnlStartLabel.Size = new Size(89, 15);
             pnlStartLabel.TabIndex = 6;
             pnlStartLabel.WrapContents = false;
             // 
@@ -183,6 +188,7 @@ namespace LeaveTrackerUI
             lblStart.AutoSize = true;
             lblStart.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblStart.ForeColor = Color.FromArgb(107, 114, 128);
+            lblStart.Location = new Point(0, 0);
             lblStart.Margin = new Padding(0);
             lblStart.Name = "lblStart";
             lblStart.Size = new Size(74, 15);
@@ -194,9 +200,10 @@ namespace LeaveTrackerUI
             lblStartStar.AutoSize = true;
             lblStartStar.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblStartStar.ForeColor = Color.FromArgb(220, 38, 38);
+            lblStartStar.Location = new Point(77, 0);
             lblStartStar.Margin = new Padding(3, 0, 0, 0);
             lblStartStar.Name = "lblStartStar";
-            lblStartStar.Size = new Size(13, 15);
+            lblStartStar.Size = new Size(12, 15);
             lblStartStar.TabIndex = 1;
             lblStartStar.Text = "*";
             // 
@@ -218,7 +225,7 @@ namespace LeaveTrackerUI
             pnlEndLabel.Location = new Point(212, 186);
             pnlEndLabel.Margin = new Padding(0);
             pnlEndLabel.Name = "pnlEndLabel";
-            pnlEndLabel.Size = new Size(80, 16);
+            pnlEndLabel.Size = new Size(78, 15);
             pnlEndLabel.TabIndex = 8;
             pnlEndLabel.WrapContents = false;
             // 
@@ -227,9 +234,10 @@ namespace LeaveTrackerUI
             lblEnd.AutoSize = true;
             lblEnd.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblEnd.ForeColor = Color.FromArgb(107, 114, 128);
+            lblEnd.Location = new Point(0, 0);
             lblEnd.Margin = new Padding(0);
             lblEnd.Name = "lblEnd";
-            lblEnd.Size = new Size(64, 15);
+            lblEnd.Size = new Size(63, 15);
             lblEnd.TabIndex = 0;
             lblEnd.Text = "END DATE";
             // 
@@ -238,9 +246,10 @@ namespace LeaveTrackerUI
             lblEndStar.AutoSize = true;
             lblEndStar.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblEndStar.ForeColor = Color.FromArgb(220, 38, 38);
+            lblEndStar.Location = new Point(66, 0);
             lblEndStar.Margin = new Padding(3, 0, 0, 0);
             lblEndStar.Name = "lblEndStar";
-            lblEndStar.Size = new Size(13, 15);
+            lblEndStar.Size = new Size(12, 15);
             lblEndStar.TabIndex = 1;
             lblEndStar.Text = "*";
             // 
@@ -270,12 +279,13 @@ namespace LeaveTrackerUI
             lblReason.ForeColor = Color.FromArgb(107, 114, 128);
             lblReason.Location = new Point(24, 280);
             lblReason.Name = "lblReason";
-            lblReason.Size = new Size(120, 15);
+            lblReason.Size = new Size(108, 15);
             lblReason.TabIndex = 11;
             lblReason.Text = "REASON (optional)";
             // 
             // cardReason
             // 
+            cardReason.BackColor = Color.White;
             cardReason.Controls.Add(txtReason);
             cardReason.Location = new Point(24, 302);
             cardReason.Name = "cardReason";
@@ -296,6 +306,8 @@ namespace LeaveTrackerUI
             // 
             // btnSave
             // 
+            btnSave.FlatStyle = FlatStyle.Flat;
+            btnSave.Font = new Font("Segoe UI Semibold", 9.5F);
             btnSave.Location = new Point(24, 394);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(362, 42);
@@ -325,6 +337,7 @@ namespace LeaveTrackerUI
             Controls.Add(btnSave);
             Font = new Font("Segoe UI", 10F);
             FormBorderStyle = FormBorderStyle.FixedDialog;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "RequestLeaveForm";

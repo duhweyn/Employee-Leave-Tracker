@@ -17,6 +17,7 @@ namespace LeaveTrackerUI
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EmployeeDialog));
             lblName = new Label();
             txtName = new ModernTextBox();
             lblEmail = new Label();
@@ -33,7 +34,7 @@ namespace LeaveTrackerUI
             lblName.ForeColor = Color.FromArgb(17, 24, 39);
             lblName.Location = new Point(24, 22);
             lblName.Name = "lblName";
-            lblName.Size = new Size(48, 17);
+            lblName.Size = new Size(54, 17);
             lblName.TabIndex = 0;
             lblName.Text = "Name *";
             // 
@@ -55,7 +56,7 @@ namespace LeaveTrackerUI
             lblEmail.ForeColor = Color.FromArgb(17, 24, 39);
             lblEmail.Location = new Point(24, 94);
             lblEmail.Name = "lblEmail";
-            lblEmail.Size = new Size(105, 17);
+            lblEmail.Size = new Size(102, 17);
             lblEmail.TabIndex = 2;
             lblEmail.Text = "Email (optional)";
             // 
@@ -77,14 +78,13 @@ namespace LeaveTrackerUI
             lblJoin.ForeColor = Color.FromArgb(17, 24, 39);
             lblJoin.Location = new Point(24, 166);
             lblJoin.Name = "lblJoin";
-            lblJoin.Size = new Size(79, 17);
+            lblJoin.Size = new Size(82, 17);
             lblJoin.TabIndex = 4;
             lblJoin.Text = "Joining date";
             // 
             // dtpJoin
             // 
             dtpJoin.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            dtpJoin.Format = DateTimePickerFormat.Long;
             dtpJoin.Location = new Point(24, 190);
             dtpJoin.Name = "dtpJoin";
             dtpJoin.Size = new Size(322, 25);
@@ -92,6 +92,8 @@ namespace LeaveTrackerUI
             // 
             // btnSave
             // 
+            btnSave.FlatStyle = FlatStyle.Flat;
+            btnSave.Font = new Font("Segoe UI Semibold", 9.5F);
             btnSave.Location = new Point(24, 240);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(322, 40);
@@ -115,6 +117,7 @@ namespace LeaveTrackerUI
             Controls.Add(btnSave);
             Font = new Font("Segoe UI", 10F);
             FormBorderStyle = FormBorderStyle.FixedDialog;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "EmployeeDialog";

@@ -19,6 +19,7 @@
         {
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EmployeesForm));
             pnlTop = new Panel();
             btnDelete = new ModernButton();
             btnEdit = new ModernButton();
@@ -50,6 +51,8 @@
             // btnDelete
             // 
             btnDelete.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnDelete.FlatStyle = FlatStyle.Flat;
+            btnDelete.Font = new Font("Segoe UI Semibold", 9.5F);
             btnDelete.Location = new Point(648, 4);
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(80, 36);
@@ -61,6 +64,8 @@
             // btnEdit
             // 
             btnEdit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnEdit.FlatStyle = FlatStyle.Flat;
+            btnEdit.Font = new Font("Segoe UI Semibold", 9.5F);
             btnEdit.Location = new Point(560, 4);
             btnEdit.Name = "btnEdit";
             btnEdit.Size = new Size(80, 36);
@@ -72,6 +77,8 @@
             // btnAdd
             // 
             btnAdd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnAdd.FlatStyle = FlatStyle.Flat;
+            btnAdd.Font = new Font("Segoe UI Semibold", 9.5F);
             btnAdd.Location = new Point(472, 4);
             btnAdd.Name = "btnAdd";
             btnAdd.Size = new Size(80, 36);
@@ -83,6 +90,8 @@
             // btnView
             // 
             btnView.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnView.FlatStyle = FlatStyle.Flat;
+            btnView.Font = new Font("Segoe UI Semibold", 9.5F);
             btnView.Location = new Point(384, 4);
             btnView.Name = "btnView";
             btnView.Size = new Size(80, 36);
@@ -93,15 +102,18 @@
             // 
             // txtSearch
             // 
+            txtSearch.Font = new Font("Segoe UI", 10F);
             txtSearch.Location = new Point(0, 4);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderText = "Search by name";
             txtSearch.Size = new Size(280, 36);
             txtSearch.TabIndex = 0;
+            txtSearch.TabStop = false;
             txtSearch.TextChanged += txtSearch_TextChanged;
             // 
             // gridCard
             // 
+            gridCard.BackColor = Color.White;
             gridCard.Controls.Add(grid);
             gridCard.Dock = DockStyle.Fill;
             gridCard.Location = new Point(16, 68);
@@ -120,6 +132,7 @@
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             grid.BackgroundColor = Color.White;
             grid.BorderStyle = BorderStyle.None;
+            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle1.BackColor = Color.FromArgb(248, 249, 252);
             dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -128,10 +141,10 @@
             dataGridViewCellStyle1.SelectionBackColor = Color.FromArgb(248, 249, 252);
             dataGridViewCellStyle1.SelectionForeColor = Color.FromArgb(107, 114, 128);
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
-            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             grid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             grid.ColumnHeadersHeight = 40;
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = Color.White;
             dataGridViewCellStyle2.Font = new Font("Segoe UI", 9.5F);
             dataGridViewCellStyle2.ForeColor = Color.FromArgb(17, 24, 39);
@@ -177,13 +190,14 @@
             Controls.Add(pnlTop);
             Controls.Add(lblTotal);
             Font = new Font("Segoe UI", 9.5F);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MinimumSize = new Size(640, 400);
             Name = "EmployeesForm";
             Padding = new Padding(16);
             StartPosition = FormStartPosition.CenterParent;
             Text = "Employees";
-            Click += BlankArea_Click;
             Load += EmployeesForm_Load;
+            Click += BlankArea_Click;
             pnlTop.ResumeLayout(false);
             gridCard.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)grid).EndInit();

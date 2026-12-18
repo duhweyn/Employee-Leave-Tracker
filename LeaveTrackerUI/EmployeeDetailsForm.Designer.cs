@@ -17,6 +17,7 @@
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EmployeeDetailsForm));
             root = new TableLayoutPanel();
             pnlBar = new Panel();
             btnPrevMonth = new ModernButton();
@@ -85,6 +86,8 @@
             // 
             // btnPrevMonth
             // 
+            btnPrevMonth.FlatStyle = FlatStyle.Flat;
+            btnPrevMonth.Font = new Font("Segoe UI Semibold", 9.5F);
             btnPrevMonth.Glyph = ButtonGlyph.ChevronLeft;
             btnPrevMonth.Kind = ButtonKind.Secondary;
             btnPrevMonth.Location = new Point(0, 4);
@@ -107,6 +110,8 @@
             // 
             // btnNextMonth
             // 
+            btnNextMonth.FlatStyle = FlatStyle.Flat;
+            btnNextMonth.Font = new Font("Segoe UI Semibold", 9.5F);
             btnNextMonth.Glyph = ButtonGlyph.ChevronRight;
             btnNextMonth.Kind = ButtonKind.Secondary;
             btnNextMonth.Location = new Point(216, 4);
@@ -119,6 +124,8 @@
             // btnAddLeave
             // 
             btnAddLeave.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnAddLeave.FlatStyle = FlatStyle.Flat;
+            btnAddLeave.Font = new Font("Segoe UI Semibold", 9.5F);
             btnAddLeave.Glyph = ButtonGlyph.Plus;
             btnAddLeave.Location = new Point(638, 4);
             btnAddLeave.Name = "btnAddLeave";
@@ -146,6 +153,7 @@
             // 
             // calendar
             // 
+            calendar.BackColor = Color.White;
             calendar.Controls.Add(btnCalPrev);
             calendar.Controls.Add(lblCalMonth);
             calendar.Controls.Add(btnCalNext);
@@ -159,6 +167,8 @@
             // 
             // btnCalPrev
             // 
+            btnCalPrev.FlatStyle = FlatStyle.Flat;
+            btnCalPrev.Font = new Font("Segoe UI Semibold", 9.5F);
             btnCalPrev.Glyph = ButtonGlyph.ChevronLeft;
             btnCalPrev.Kind = ButtonKind.Secondary;
             btnCalPrev.Location = new Point(12, 10);
@@ -182,6 +192,8 @@
             // 
             // btnCalNext
             // 
+            btnCalNext.FlatStyle = FlatStyle.Flat;
+            btnCalNext.Font = new Font("Segoe UI Semibold", 9.5F);
             btnCalNext.Glyph = ButtonGlyph.ChevronRight;
             btnCalNext.Kind = ButtonKind.Secondary;
             btnCalNext.Location = new Point(238, 10);
@@ -211,6 +223,7 @@
             // 
             // summary
             // 
+            summary.BackColor = Color.White;
             summary.Controls.Add(legendPanel);
             summary.Controls.Add(lblTotalValue);
             summary.Controls.Add(lblTotalCaption);
@@ -276,14 +289,15 @@
             // 
             // historyCard
             // 
+            historyCard.BackColor = Color.White;
             historyCard.Controls.Add(history);
             historyCard.Dock = DockStyle.Fill;
-            historyCard.Location = new Point(0, 170);
+            historyCard.Location = new Point(0, 160);
             historyCard.Margin = new Padding(0);
             historyCard.Name = "historyCard";
             historyCard.Padding = new Padding(2);
             historyCard.Radius = 10;
-            historyCard.Size = new Size(478, 230);
+            historyCard.Size = new Size(478, 240);
             historyCard.TabIndex = 1;
             // 
             // history
@@ -296,7 +310,7 @@
             history.Location = new Point(2, 2);
             history.MultiSelect = false;
             history.Name = "history";
-            history.Size = new Size(474, 226);
+            history.Size = new Size(474, 236);
             history.TabIndex = 0;
             history.UseCompatibleStateImageBehavior = false;
             history.View = View.Details;
@@ -336,6 +350,8 @@
             // 
             // btnEdit
             // 
+            btnEdit.FlatStyle = FlatStyle.Flat;
+            btnEdit.Font = new Font("Segoe UI Semibold", 9.5F);
             btnEdit.Kind = ButtonKind.Secondary;
             btnEdit.Location = new Point(0, 10);
             btnEdit.Margin = new Padding(0, 0, 8, 0);
@@ -348,6 +364,8 @@
             // 
             // btnDelete
             // 
+            btnDelete.FlatStyle = FlatStyle.Flat;
+            btnDelete.Font = new Font("Segoe UI Semibold", 9.5F);
             btnDelete.Kind = ButtonKind.Secondary;
             btnDelete.Location = new Point(118, 10);
             btnDelete.Margin = new Padding(0);
@@ -367,6 +385,7 @@
             Controls.Add(root);
             Font = new Font("Segoe UI", 9.5F);
             FormBorderStyle = FormBorderStyle.FixedSingle;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
             Name = "EmployeeDetailsForm";
             StartPosition = FormStartPosition.CenterScreen;
